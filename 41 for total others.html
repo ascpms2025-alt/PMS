@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Production Monitoring - Die Set Entry</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+      background-color: #f4f4f4;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    form {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 100%;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .row {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 15px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="time"] {
+      width: 75px;
+      padding: 4px;
+      font-size: 11px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    /* New style for the comments textarea */
+    .comments-textarea {
+      width: 75px; /* Keep consistent with other inputs */
+      height: 40px; /* Increased height */
+      padding: 4px;
+      font-size: 11px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      resize: vertical; /* Allow vertical resizing */
+      min-height: 25px; /* Minimum height */
+    }
+
+    input[readonly] {
+      background-color: #f0f0f0;
+    }
+
+    .label-col {
+      font-weight: bold;
+      width: 90px;
+      text-align: center;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 8px 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+    .border-new {
+    padding-left: 10px;
+    border-left: dashed;
+}
+
+
+.sticky-header-row {
+  position: sticky;
+  top: 0;
+  background-color: white;
+  z-index: 10;
+  padding: 10px 0;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+
+  </style>
+</head>
+<body>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+
+    <div style="display: flex; gap: 20px; align-items: center;">
+    <div>
+        <label for="entry_date" style="font-weight: bold; font-size: 14px;">Date:</label>
+        <input type="date" id="entry_date" name="entry_date" style="padding: 4px; font-size: 11px; border: 1px solid #ccc; border-radius: 5px;">
+    </div>
+    <div style="font-weight: bold; font-size: 14px;">
+        <span id="current_time"></span>
+    </div>
+</div>
+
+
+
+
+
+    <div style="display: flex; gap: 20px; align-items: center;">
+<div style="text-align: right;"> 
+  <label for="userOperator" style="font-weight: bold; font-size: 14px; display: block;text-align: left;">User / Operator</label> 
+  <input type="text" id="userOperator" placeholder="User / Operator" style="width: 100px; padding: 4px; font-size: 11px; border: 1px solid #ccc; border-radius: 5px;"> 
+</div>
+  <!-- Shift Selection -->
+  <div style="text-align: right;">
+    <label for="shiftInput" style="font-weight: bold; font-size: 14px; display: block;text-align: left;">
+      Shift Selection
+    </label>
+    <select id="shiftInput" style="width: 120px; padding: 4px; font-size: 11px; border: 1px solid #ccc; border-radius: 5px;">
+      <option value="" disabled selected>Select Shift</option>
+      <option value="A">A</option>
+      <option value="C">C</option>
+    </select>
+  </div>
+
+  <!-- Line Selection -->
+  <div style="display: flex; flex-direction: column; align-items: center;">
+    <label for="lineSelection" style="font-weight: bold; font-size: 14px; margin-bottom: 4px;text-align: left;">
+      Line Selection
+    </label>
+    <select id="lineSelection" style="width: 120px; padding: 4px; font-size: 11px; border: 1px solid #ccc; border-radius: 5px;">
+      <option value="" disabled selected>Select Line</option>
+      <option value="Komatsu">Komatsu</option>
+      <option value="Jier">Jier</option>
+    </select>
+  </div>
+
+</div>
+
+</div>
+
+
+<h2>Production Monitoring - Die Set Entry</h2>
+
+<form id="productionForm">
+
+  
+
+<div class="sticky-header-row">
+  <div class="row">
+    <div class="label-col">Die Set</div>
+    <div class="column"><input type="text" id="dieSet1" placeholder="e.g. 65-44B" required></div>
+    <div class="column"><input type="text" id="dieSet2" placeholder="e.g. 66-12A"></div>
+    <div class="column"><input type="text" id="dieSet3" placeholder="e.g. 70-10C"></div>
+    <div class="column"><input type="text" id="dieSet4" placeholder="e.g. A1-02"></div>
+    <div class="column"><input type="text" id="dieSet5" placeholder="e.g. B2-55Z"></div>
+    <div class="column"><input type="text" id="dieSet6" placeholder="e.g. C3-11D"></div>
+    <div class="column"><input type="text" id="dieSet7" placeholder="e.g. D4-09F"></div>
+    <div class="column"><input type="text" id="dieSet8" placeholder="e.g. E5-77M"></div>
+    <div class="column"><input type="text" id="dieSet9" placeholder="e.g. F6-10Z"></div>
+    <div class="column"><input type="text" id="dieSet10" placeholder="e.g. G7-88Q"></div>
+    <div class="column"><input type="text" id="dieSet11" placeholder="e.g. H8-33P"></div>
+    <div class="column"><input type="text" id="dieSet12" placeholder="e.g. J9-7"></div>
+    <div class="column" style="text-align:center; font-weight:bold; color:#333;">
+      Daily Shift Summary
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+  <div style="margin: 20px 0 10px 0;">
+    <h3 style="
+      font-size: 14px;
+      font-weight: bold;
+      text-align: left;
+      margin: 0;
+      padding-left: 5px;
+      border-left: 4px solid #007bff;
+      color: #333;
+    ">
+      DANDOORI TIMINGS ============================================================================================================================
+    </h3>
+  </div>
+
+  <div class="row">
+    <div class="label-col">Start Time</div>
+    <div class="column"><input type="time" id="start1"></div>
+    <div class="column"><input type="time" id="start2"></div>
+    <div class="column"><input type="time" id="start3"></div>
+    <div class="column"><input type="time" id="start4"></div>
+    <div class="column"><input type="time" id="start5"></div>
+    <div class="column"><input type="time" id="start6"></div>
+    <div class="column"><input type="time" id="start7"></div>
+    <div class="column"><input type="time" id="start8"></div>
+    <div class="column"><input type="time" id="start9"></div>
+    <div class="column"><input type="time" id="start10"></div>
+    <div class="column"><input type="time" id="start11"></div>
+    <div class="column"><input type="time" id="start12"></div>
+
+<!-- Total Cummulative Label -->
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+  Total Strokes
+</div>
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">End Time</div>
+    <div class="column"><input type="time" id="end1"></div>
+    <div class="column"><input type="time" id="end2"></div>
+    <div class="column"><input type="time" id="end3"></div>
+    <div class="column"><input type="time" id="end4"></div>
+    <div class="column"><input type="time" id="end5"></div>
+    <div class="column"><input type="time" id="end6"></div>
+    <div class="column"><input type="time" id="end7"></div>
+    <div class="column"><input type="time" id="end8"></div>
+    <div class="column"><input type="time" id="end9"></div>
+    <div class="column"><input type="time" id="end10"></div>
+    <div class="column"><input type="time" id="end11"></div>
+    <div class="column"><input type="time" id="end12"></div>
+  <!-- New Daily Summary Box -->
+  <div class="column">
+    <input type="text" id="dailyTotalCumulative" readonly placeholder="Total Cum.">
+  </div>
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">Total Time</div>
+    <div class="column"><input type="text" id="total1" readonly></div>
+    <div class="column"><input type="text" id="total2" readonly></div>
+    <div class="column"><input type="text" id="total3" readonly></div>
+    <div class="column"><input type="text" id="total4" readonly></div>
+    <div class="column"><input type="text" id="total5" readonly></div>
+    <div class="column"><input type="text" id="total6" readonly></div>
+    <div class="column"><input type="text" id="total7" readonly></div>
+    <div class="column"><input type="text" id="total8" readonly></div>
+    <div class="column"><input type="text" id="total9" readonly></div>
+    <div class="column"><input type="text" id="total10" readonly></div>
+    <div class="column"><input type="text" id="total11" readonly></div>
+    <div class="column"><input type="text" id="total12" readonly></div>
+
+
+
+<div class="row">
+    <div class="column">
+        <label for="loadtime" style="font-size: 16px; font-weight: bold;">Load Time</label>
+        <input type="text" id="Loadtime" placeholder="Load Time" value="420">
+    </div>
+</div>
+
+
+  </div>
+
+  <div style="margin: 20px 0 10px 0;">
+    <h3 style="
+      font-size: 14px;
+      font-weight: bold;
+      text-align: left;
+      margin: 0;
+      padding-left: 5px;
+      border-left: 4px solid #28a745;
+      color: #333;
+    ">
+      PRODUCTION DETAILS ==========================================================================================================================
+    </h3>
+  </div>
+
+  <div class="row">
+    <div class="label-col">Start Time</div>
+    <div class="column"><input type="time" id="prodStart1"></div>
+    <div class="column"><input type="time" id="prodStart2"></div>
+    <div class="column"><input type="time" id="prodStart3"></div>
+    <div class="column"><input type="time" id="prodStart4"></div>
+    <div class="column"><input type="time" id="prodStart5"></div>
+    <div class="column"><input type="time" id="prodStart6"></div>
+    <div class="column"><input type="time" id="prodStart7"></div>
+    <div class="column"><input type="time" id="prodStart8"></div>
+    <div class="column"><input type="time" id="prodStart9"></div>
+    <div class="column"><input type="time" id="prodStart10"></div>
+    <div class="column"><input type="time" id="prodStart11"></div>
+    <div class="column"><input type="time" id="prodStart12"></div>
+
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+Avg GSPH 
+</div>
+
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">End Time</div>
+    <div class="column"><input type="time" id="prodEnd1"></div>
+    <div class="column"><input type="time" id="prodEnd2"></div>
+    <div class="column"><input type="time" id="prodEnd3"></div>
+    <div class="column"><input type="time" id="prodEnd4"></div>
+    <div class="column"><input type="time" id="prodEnd5"></div>
+    <div class="column"><input type="time" id="prodEnd6"></div>
+    <div class="column"><input type="time" id="prodEnd7"></div>
+    <div class="column"><input type="time" id="prodEnd8"></div>
+    <div class="column"><input type="time" id="prodEnd9"></div>
+    <div class="column"><input type="time" id="prodEnd10"></div>
+    <div class="column"><input type="time" id="prodEnd11"></div>
+    <div class="column"><input type="time" id="prodEnd12"></div>
+
+<input type="text" id="averageGSPH" readonly placeholder="Avg GSPH">
+    </div>
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">Load Time</div>
+    <div class="column"><input type="text" id="prodTotal1" readonly></div>
+    <div class="column"><input type="text" id="prodTotal2" readonly></div>
+    <div class="column"><input type="text" id="prodTotal3" readonly></div>
+    <div class="column"><input type="text" id="prodTotal4" readonly></div>
+    <div class="column"><input type="text" id="prodTotal5" readonly></div>
+    <div class="column"><input type="text" id="prodTotal6" readonly></div>
+    <div class="column"><input type="text" id="prodTotal7" readonly></div>
+    <div class="column"><input type="text" id="prodTotal8" readonly></div>
+    <div class="column"><input type="text" id="prodTotal9" readonly></div>
+    <div class="column"><input type="text" id="prodTotal10" readonly></div>
+    <div class="column"><input type="text" id="prodTotal11" readonly></div>
+    <div class="column"><input type="text" id="prodTotal12" readonly></div>
+
+
+<!-- New Daily Summary Label -->
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+  Total Rejections
+</div>
+
+
+
+  </div>
+
+
+<div class="row" style="display: none;>
+  <div class="label-col">Total Load Time</div>
+  <div class="column" style="display: none;><input type="text" id="totalLoadTime" readonly></div>
+</div>
+
+
+
+<div class="row">
+  <div class="label-col">Standard Time</div>
+  <div class="column"><input type="text" id="standardTime1"></div>
+  <div class="column"><input type="text" id="standardTime2"></div>
+  <div class="column"><input type="text" id="standardTime3"></div>
+  <div class="column"><input type="text" id="standardTime4"></div>
+  <div class="column"><input type="text" id="standardTime5"></div>
+  <div class="column"><input type="text" id="standardTime6"></div>
+  <div class="column"><input type="text" id="standardTime7"></div>
+  <div class="column"><input type="text" id="standardTime8"></div>
+  <div class="column"><input type="text" id="standardTime9"></div>
+  <div class="column"><input type="text" id="standardTime10"></div>
+  <div class="column"><input type="text" id="standardTime11"></div>
+  <div class="column"><input type="text" id="standardTime12"></div>
+
+<div class="column">
+    <input type="text" id="totalRejections" readonly placeholder="0">
+  </div>
+
+</div>
+
+
+
+
+
+
+
+  <div class="row">
+    <div class="label-col">Total(UD+L)</div>
+    <div class="column"><input type="text" id="totalCombined1" readonly></div>
+    <div class="column"><input type="text" id="totalCombined2" readonly></div>
+    <div class="column"><input type="text" id="totalCombined3" readonly></div>
+    <div class="column"><input type="text" id="totalCombined4" readonly></div>
+    <div class="column"><input type="text" id="totalCombined5" readonly></div>
+    <div class="column"><input type="text" id="totalCombined6" readonly></div>
+    <div class="column"><input type="text" id="totalCombined7" readonly></div>
+    <div class="column"><input type="text" id="totalCombined8" readonly></div>
+    <div class="column"><input type="text" id="totalCombined9" readonly></div>
+    <div class="column"><input type="text" id="totalCombined10" readonly></div>
+    <div class="column"><input type="text" id="totalCombined11" readonly></div>
+    <div class="column"><input type="text" id="totalCombined12" readonly></div>
+
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+  Total U/D
+</div>
+
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">Strokes</div>
+    <div class="column"><input type="text" id="strokes1"></div>
+    <div class="column"><input type="text" id="strokes2"></div>
+    <div class="column"><input type="text" id="strokes3"></div>
+    <div class="column"><input type="text" id="strokes4"></div>
+    <div class="column"><input type="text" id="strokes5"></div>
+    <div class="column"><input type="text" id="strokes6"></div>
+    <div class="column"><input type="text" id="strokes7"></div>
+    <div class="column"><input type="text" id="strokes8"></div>
+    <div class="column"><input type="text" id="strokes9"></div>
+    <div class="column"><input type="text" id="strokes10"></div>
+    <div class="column"><input type="text" id="strokes11"></div>
+    <div class="column"><input type="text" id="strokes12"></div>
+
+<div class="column">
+  <input type="text" id="totalUD" readonly placeholder="0">
+</div>
+
+
+</div>
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">Rejections</div>
+    <div class="column"><input type="text" id="rejections1"></div>
+    <div class="column"><input type="text" id="rejections2"></div>
+    <div class="column"><input type="text" id="rejections3"></div>
+    <div class="column"><input type="text" id="rejections4"></div>
+    <div class="column"><input type="text" id="rejections5"></div>
+    <div class="column"><input type="text" id="rejections6"></div>
+    <div class="column"><input type="text" id="rejections7"></div>
+    <div class="column"><input type="text" id="rejections8"></div>
+    <div class="column"><input type="text" id="rejections9"></div>
+    <div class="column"><input type="text" id="rejections10"></div>
+    <div class="column"><input type="text" id="rejections11"></div>
+    <div class="column"><input type="text" id="rejections12"></div>
+
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+  Avg U/D
+</div>
+
+
+  </div>
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">Cumulative</div>
+    <div class="column"><input type="text" id="cumulative1" readonly></div>
+    <div class="column"><input type="text" id="cumulative2" readonly></div>
+    <div class="column"><input type="text" id="cumulative3" readonly></div>
+    <div class="column"><input type="text" id="cumulative4" readonly></div>
+    <div class="column"><input type="text" id="cumulative5" readonly></div>
+    <div class="column"><input type="text" id="cumulative6" readonly></div>
+    <div class="column"><input type="text" id="cumulative7" readonly></div>
+    <div class="column"><input type="text" id="cumulative8" readonly></div>
+    <div class="column"><input type="text" id="cumulative9" readonly></div>
+    <div class="column"><input type="text" id="cumulative10" readonly></div>
+    <div class="column"><input type="text" id="cumulative11" readonly></div>
+    <div class="column"><input type="text" id="cumulative12" readonly></div>
+
+<div class="column">
+  <input type="text" id="avgUD" readonly placeholder="0">
+</div>
+
+
+
+  </div>
+
+<div class="row" style="display: none;">
+  <div class="label-col">Total Cumulative</div>
+  <div class="column"><input type="text" id="totalCumulative" readonly></div>
+</div>
+
+
+
+  <div class="row">
+    <div class="label-col">GSPH</div>
+    <div class="column"><input type="text" id="gsph1" readonly></div>
+    <div class="column"><input type="text" id="gsph2" readonly></div>
+    <div class="column"><input type="text" id="gsph3" readonly></div>
+    <div class="column"><input type="text" id="gsph4" readonly></div>
+    <div class="column"><input type="text" id="gsph5" readonly></div>
+    <div class="column"><input type="text" id="gsph6" readonly></div>
+    <div class="column"><input type="text" id="gsph7" readonly></div>
+    <div class="column"><input type="text" id="gsph8" readonly></div>
+    <div class="column"><input type="text" id="gsph9" readonly></div>
+    <div class="column"><input type="text" id="gsph10" readonly></div>
+    <div class="column"><input type="text" id="gsph11" readonly></div>
+    <div class="column"><input type="text" id="gsph12" readonly></div>
+
+
+  </div>
+
+  
+
+  <div style="margin: 20px 0 10px 0;">
+    <h3 style="
+      font-size: 14px;
+      font-weight: bold;
+      text-align: left;
+      margin: 0;
+      padding-left: 5px;
+      border-left: 4px solid #dc3545; /* Red color for Line Stop for visual distinction */
+      color: #333;
+    ">
+      LINE STOP  ======================================================================================================================================   
+    </h3>
+  </div>
+
+<div class="border-new">
+    <div class="row">
+    <div class="label-col">1P (M/C Mnt)</div>
+    <div class="column"><input type="text" id="lineStop1P1"></div>
+    <div class="column"><input type="text" id="lineStop1P2"></div>
+    <div class="column"><input type="text" id="lineStop1P3"></div>
+    <div class="column"><input type="text" id="lineStop1P4"></div>
+    <div class="column"><input type="text" id="lineStop1P5"></div>
+    <div class="column"><input type="text" id="lineStop1P6"></div>
+    <div class="column"><input type="text" id="lineStop1P7"></div>
+    <div class="column"><input type="text" id="lineStop1P8"></div>
+    <div class="column"><input type="text" id="lineStop1P9"></div>
+    <div class="column"><input type="text" id="lineStop1P10"></div>
+    <div class="column"><input type="text" id="lineStop1P11"></div>
+    <div class="column"><input type="text" id="lineStop1P12"></div>
+
+
+<!-- New Daily Summary Label -->
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+  Total M/C Mnt
+</div>
+
+
+
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">Comments (1P)</div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments1P1"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments1P2"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments1P3"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments1P4"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments1P5"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments1P6"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments1P7"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments1P8"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments1P9"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments1P10"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments1P11"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments1P12"></textarea></div>
+
+<div class="column">
+    <input type="text" id="total of m/c mnt" readonly placeholder="0">
+  </div>
+
+
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">2P (M/C Mnt)</div>
+    <div class="column"><input type="text" id="lineStop2P1"></div>
+    <div class="column"><input type="text" id="lineStop2P2"></div>
+    <div class="column"><input type="text" id="lineStop2P3"></div>
+    <div class="column"><input type="text" id="lineStop2P4"></div>
+    <div class="column"><input type="text" id="lineStop2P5"></div>
+    <div class="column"><input type="text" id="lineStop2P6"></div>
+    <div class="column"><input type="text" id="lineStop2P7"></div>
+    <div class="column"><input type="text" id="lineStop2P8"></div>
+    <div class="column"><input type="text" id="lineStop2P9"></div>
+    <div class="column"><input type="text" id="lineStop2P10"></div>
+    <div class="column"><input type="text" id="lineStop2P11"></div>
+    <div class="column"><input type="text" id="lineStop2P12"></div>
+
+<!-- New Daily Summary Label -->
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+  Total Die Mnt
+</div>
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">Comments (2P)</div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments2P1"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments2P2"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments2P3"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments2P4"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments2P5"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments2P6"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments2P7"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments2P8"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments2P9"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments2P10"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments2P11"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments2P12"></textarea></div>
+
+<div class="column">
+    <input type="text" id="total of Die m/c mnt" readonly placeholder="0">
+  </div>
+
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">3P (M/C Mnt)</div>
+    <div class="column"><input type="text" id="lineStop3P1"></div>
+    <div class="column"><input type="text" id="lineStop3P2"></div>
+    <div class="column"><input type="text" id="lineStop3P3"></div>
+    <div class="column"><input type="text" id="lineStop3P4"></div>
+    <div class="column"><input type="text" id="lineStop3P5"></div>
+    <div class="column"><input type="text" id="lineStop3P6"></div>
+    <div class="column"><input type="text" id="lineStop3P7"></div>
+    <div class="column"><input type="text" id="lineStop3P8"></div>
+    <div class="column"><input type="text" id="lineStop3P9"></div>
+    <div class="column"><input type="text" id="lineStop3P10"></div>
+    <div class="column"><input type="text" id="lineStop3P11"></div>
+    <div class="column"><input type="text" id="lineStop3P12"></div>
+
+<!-- New Daily Summary Label -->
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+  Total QC Time
+</div>
+
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">Comments (3P)</div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments3P1"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments3P2"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments3P3"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments3P4"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments3P5"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments3P6"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments3P7"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments3P8"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments3P9"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments3P10"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments3P11"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments3P12"></textarea></div>
+
+<div class="column">
+    <input type="text" id="total of QC time" readonly placeholder="0">
+  </div>
+
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">4P (M/C Mnt)</div>
+    <div class="column"><input type="text" id="lineStop4P1"></div>
+    <div class="column"><input type="text" id="lineStop4P2"></div>
+    <div class="column"><input type="text" id="lineStop4P3"></div>
+    <div class="column"><input type="text" id="lineStop4P4"></div>
+    <div class="column"><input type="text" id="lineStop4P5"></div>
+    <div class="column"><input type="text" id="lineStop4P6"></div>
+    <div class="column"><input type="text" id="lineStop4P7"></div>
+    <div class="column"><input type="text" id="lineStop4P8"></div>
+    <div class="column"><input type="text" id="lineStop4P9"></div>
+    <div class="column"><input type="text" id="lineStop4P10"></div>
+    <div class="column"><input type="text" id="lineStop4P11"></div>
+    <div class="column"><input type="text" id="lineStop4P12"></div>
+
+
+<!-- New Daily Summary Label here keep in mind that Total SCM is changed which was earlier Material total time-->
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+  Total SCM Time 
+</div>
+
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">Comments (4P)</div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments4P1"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments4P2"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments4P3"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments4P4"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments4P5"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments4P6"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments4P7"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments4P8"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments4P9"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments4P10"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments4P11"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopComments4P12"></textarea></div>
+
+
+<div class="column">
+    <input type="text" id="mttimetotal" readonly placeholder="0">
+  </div>
+
+
+
+  </div>
+
+<div class="row">
+  <div class="label-col">Total M/C Mnt Time</div>
+  <div class="column"><input type="text" id="totalMCMnt1" readonly></div>
+  <div class="column"><input type="text" id="totalMCMnt2" readonly></div>
+  <div class="column"><input type="text" id="totalMCMnt3" readonly></div>
+  <div class="column"><input type="text" id="totalMCMnt4" readonly></div>
+  <div class="column"><input type="text" id="totalMCMnt5" readonly></div>
+  <div class="column"><input type="text" id="totalMCMnt6" readonly></div>
+  <div class="column"><input type="text" id="totalMCMnt7" readonly></div>
+  <div class="column"><input type="text" id="totalMCMnt8" readonly></div>
+  <div class="column"><input type="text" id="totalMCMnt9" readonly></div>
+  <div class="column"><input type="text" id="totalMCMnt10" readonly></div>
+  <div class="column"><input type="text" id="totalMCMnt11" readonly></div>
+  <div class="column"><input type="text" id="totalMCMnt12" readonly></div>
+
+<!-- New Daily Summary Label -->
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+  Total Others 
+</div>
+
+
+</div>
+
+
+
+
+  <div class="row">
+    <div class="label-col">1P (Die Mnt)</div>
+    <div class="column"><input type="text" id="lineStopDie1P1"></div>
+    <div class="column"><input type="text" id="lineStopDie1P2"></div>
+    <div class="column"><input type="text" id="lineStopDie1P3"></div>
+    <div class="column"><input type="text" id="lineStopDie1P4"></div>
+    <div class="column"><input type="text" id="lineStopDie1P5"></div>
+    <div class="column"><input type="text" id="lineStopDie1P6"></div>
+    <div class="column"><input type="text" id="lineStopDie1P7"></div>
+    <div class="column"><input type="text" id="lineStopDie1P8"></div>
+    <div class="column"><input type="text" id="lineStopDie1P9"></div>
+    <div class="column"><input type="text" id="lineStopDie1P10"></div>
+    <div class="column"><input type="text" id="lineStopDie1P11"></div>
+    <div class="column"><input type="text" id="lineStopDie1P12"></div>
+
+<div class="column">
+    <input type="text" id="to" readonly placeholder="0">
+  </div>
+
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">Comments (1P Die)</div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments1P1"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments1P2"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments1P3"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments1P4"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments1P5"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments1P6"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments1P7"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments1P8"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments1P9"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments1P10"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments1P11"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments1P12"></textarea></div>
+
+<!-- New Daily Summary Label -->
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+  Total Breakdown Time 
+</div>
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">2P (Die Mnt)</div>
+    <div class="column"><input type="text" id="lineStopDie2P1"></div>
+    <div class="column"><input type="text" id="lineStopDie2P2"></div>
+    <div class="column"><input type="text" id="lineStopDie2P3"></div>
+    <div class="column"><input type="text" id="lineStopDie2P4"></div>
+    <div class="column"><input type="text" id="lineStopDie2P5"></div>
+    <div class="column"><input type="text" id="lineStopDie2P6"></div>
+    <div class="column"><input type="text" id="lineStopDie2P7"></div>
+    <div class="column"><input type="text" id="lineStopDie2P8"></div>
+    <div class="column"><input type="text" id="lineStopDie2P9"></div>
+    <div class="column"><input type="text" id="lineStopDie2P10"></div>
+    <div class="column"><input type="text" id="lineStopDie2P11"></div>
+    <div class="column"><input type="text" id="lineStopDie2P12"></div>
+
+<div class="column">
+    <input type="text" id="tbt" readonly placeholder="0">
+  </div>
+
+
+  </div>
+
+  <div class="row">
+    <div class="label-col">Comments (2P Die)</div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments2P1"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments2P2"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments2P3"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments2P4"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments2P5"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments2P6"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments2P7"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments2P8"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments2P9"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments2P10"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments2P11"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments2P12"></textarea></div>
+  </div>
+
+  <div class="row">
+    <div class="label-col">3P (Die Mnt)</div>
+    <div class="column"><input type="text" id="lineStopDie3P1"></div>
+    <div class="column"><input type="text" id="lineStopDie3P2"></div>
+    <div class="column"><input type="text" id="lineStopDie3P3"></div>
+    <div class="column"><input type="text" id="lineStopDie3P4"></div>
+    <div class="column"><input type="text" id="lineStopDie3P5"></div>
+    <div class="column"><input type="text" id="lineStopDie3P6"></div>
+    <div class="column"><input type="text" id="lineStopDie3P7"></div>
+    <div class="column"><input type="text" id="lineStopDie3P8"></div>
+    <div class="column"><input type="text" id="lineStopDie3P9"></div>
+    <div class="column"><input type="text" id="lineStopDie3P10"></div>
+    <div class="column"><input type="text" id="lineStopDie3P11"></div>
+    <div class="column"><input type="text" id="lineStopDie3P12"></div>
+  </div>
+
+  <div class="row">
+    <div class="label-col">Comments (3P Die)</div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments3P1"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments3P2"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments3P3"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments3P4"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments3P5"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments3P6"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments3P7"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments3P8"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments3P9"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments3P10"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments3P11"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments3P12"></textarea></div>
+  </div>
+
+  <div class="row">
+    <div class="label-col">4P (Die Mnt)</div>
+    <div class="column"><input type="text" id="lineStopDie4P1"></div>
+    <div class="column"><input type="text" id="lineStopDie4P2"></div>
+    <div class="column"><input type="text" id="lineStopDie4P3"></div>
+    <div class="column"><input type="text" id="lineStopDie4P4"></div>
+    <div class="column"><input type="text" id="lineStopDie4P5"></div>
+    <div class="column"><input type="text" id="lineStopDie4P6"></div>
+    <div class="column"><input type="text" id="lineStopDie4P7"></div>
+    <div class="column"><input type="text" id="lineStopDie4P8"></div>
+    <div class="column"><input type="text" id="lineStopDie4P9"></div>
+    <div class="column"><input type="text" id="lineStopDie4P10"></div>
+    <div class="column"><input type="text" id="lineStopDie4P11"></div>
+    <div class="column"><input type="text" id="lineStopDie4P12"></div>
+  </div>
+
+
+
+
+  <div class="row">
+    <div class="label-col">Comments (4P Die)</div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments4P1"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments4P2"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments4P3"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments4P4"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments4P5"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments4P6"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments4P7"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments4P8"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments4P9"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments4P10"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments4P11"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="lineStopDieComments4P12"></textarea></div>
+  </div>
+
+<!-- Total Die Mnt Time Row -->
+<div class="row">
+  <div class="label-col">Total Die Mnt Time</div>
+  <div class="column"><input type="text" id="totalDieMnt1" readonly></div>
+  <div class="column"><input type="text" id="totalDieMnt2" readonly></div>
+  <div class="column"><input type="text" id="totalDieMnt3" readonly></div>
+  <div class="column"><input type="text" id="totalDieMnt4" readonly></div>
+  <div class="column"><input type="text" id="totalDieMnt5" readonly></div>
+  <div class="column"><input type="text" id="totalDieMnt6" readonly></div>
+  <div class="column"><input type="text" id="totalDieMnt7" readonly></div>
+  <div class="column"><input type="text" id="totalDieMnt8" readonly></div>
+  <div class="column"><input type="text" id="totalDieMnt9" readonly></div>
+  <div class="column"><input type="text" id="totalDieMnt10" readonly></div>
+  <div class="column"><input type="text" id="totalDieMnt11" readonly></div>
+  <div class="column"><input type="text" id="totalDieMnt12" readonly></div>
+</div>
+
+
+
+<div class="row">
+  <div class="label-col">SCM</div>
+  <div class="column"><input type="text" id="material1"></div>
+  <div class="column"><input type="text" id="material2"></div>
+  <div class="column"><input type="text" id="material3"></div>
+  <div class="column"><input type="text" id="material4"></div>
+  <div class="column"><input type="text" id="material5"></div>
+  <div class="column"><input type="text" id="material6"></div>
+  <div class="column"><input type="text" id="material7"></div>
+  <div class="column"><input type="text" id="material8"></div>
+  <div class="column"><input type="text" id="material9"></div>
+  <div class="column"><input type="text" id="material10"></div>
+  <div class="column"><input type="text" id="material11"></div>
+  <div class="column"><input type="text" id="material12"></div>
+</div>
+
+
+<div class="row">
+  <div class="label-col">Total SCM</div>
+  <div class="column"><input type="text" id="totalMaterial1" readonly></div>
+  <div class="column"><input type="text" id="totalMaterial2" readonly></div>
+  <div class="column"><input type="text" id="totalMaterial3" readonly></div>
+  <div class="column"><input type="text" id="totalMaterial4" readonly></div>
+  <div class="column"><input type="text" id="totalMaterial5" readonly></div>
+  <div class="column"><input type="text" id="totalMaterial6" readonly></div>
+  <div class="column"><input type="text" id="totalMaterial7" readonly></div>
+  <div class="column"><input type="text" id="totalMaterial8" readonly></div>
+  <div class="column"><input type="text" id="totalMaterial9" readonly></div>
+  <div class="column"><input type="text" id="totalMaterial10" readonly></div>
+  <div class="column"><input type="text" id="totalMaterial11" readonly></div>
+  <div class="column"><input type="text" id="totalMaterial12" readonly></div>
+</div>
+
+
+
+<div class="row">
+  <div class="label-col">Comments</div>
+  <div class="column"><textarea class="comments-textarea" id="comments2_1"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="comments2_2"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="comments2_3"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="comments2_4"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="comments2_5"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="comments2_6"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="comments2_7"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="comments2_8"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="comments2_9"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="comments2_10"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="comments2_11"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="comments2_12"></textarea></div>
+
+
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+Man Power
+</div>
+
+
+</div>
+
+
+
+
+<div class="row">
+  <div class="label-col">QC</div>
+  <div class="column"><input type="text" id="qc1"></div>
+  <div class="column"><input type="text" id="qc2"></div>
+  <div class="column"><input type="text" id="qc3"></div>
+  <div class="column"><input type="text" id="qc4"></div>
+  <div class="column"><input type="text" id="qc5"></div>
+  <div class="column"><input type="text" id="qc6"></div>
+  <div class="column"><input type="text" id="qc7"></div>
+  <div class="column"><input type="text" id="qc8"></div>
+  <div class="column"><input type="text" id="qc9"></div>
+  <div class="column"><input type="text" id="qc10"></div>
+  <div class="column"><input type="text" id="qc11"></div>
+  <div class="column"><input type="text" id="qc12"></div>
+
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+Present 
+</div>
+
+</div>
+
+<div class="row">
+  <div class="label-col">Total QC</div>
+  <div class="column"><input type="text" id="totalQC1" readonly></div>
+  <div class="column"><input type="text" id="totalQC2" readonly></div>
+  <div class="column"><input type="text" id="totalQC3" readonly></div>
+  <div class="column"><input type="text" id="totalQC4" readonly></div>
+  <div class="column"><input type="text" id="totalQC5" readonly></div>
+  <div class="column"><input type="text" id="totalQC6" readonly></div>
+  <div class="column"><input type="text" id="totalQC7" readonly></div>
+  <div class="column"><input type="text" id="totalQC8" readonly></div>
+  <div class="column"><input type="text" id="totalQC9" readonly></div>
+  <div class="column"><input type="text" id="totalQC10" readonly></div>
+  <div class="column"><input type="text" id="totalQC11" readonly></div>
+  <div class="column"><input type="text" id="totalQC12" readonly></div>
+
+<div class="column"><input type="text" id="totalpresent"></div>
+
+
+
+</div>
+
+
+<div class="row">
+  <div class="label-col">QC Comments</div>
+  <div class="column"><textarea class="comments-textarea" id="qcComments1"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="qcComments2"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="qcComments3"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="qcComments4"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="qcComments5"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="qcComments6"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="qcComments7"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="qcComments8"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="qcComments9"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="qcComments10"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="qcComments11"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="qcComments12"></textarea></div>
+
+ 
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+Absent
+</div>
+
+
+
+</div>
+
+
+
+<!-- Others Input Row -->
+<div class="row">
+  <div class="label-col">Others</div>
+  <div class="column"><input type="text" id="others1"></div>
+  <div class="column"><input type="text" id="others2"></div>
+  <div class="column"><input type="text" id="others3"></div>
+  <div class="column"><input type="text" id="others4"></div>
+  <div class="column"><input type="text" id="others5"></div>
+  <div class="column"><input type="text" id="others6"></div>
+  <div class="column"><input type="text" id="others7"></div>
+  <div class="column"><input type="text" id="others8"></div>
+  <div class="column"><input type="text" id="others9"></div>
+  <div class="column"><input type="text" id="others10"></div>
+  <div class="column"><input type="text" id="others11"></div>
+  <div class="column"><input type="text" id="others12"></div>
+
+
+ <div class="column"><input type="text" id="totalabsent"></div>
+
+
+
+
+</div>
+
+
+<div class="row">
+  <div class="label-col">Total Others</div>
+  <div class="column"><input type="text" id="totalOthers1" readonly></div>
+  <div class="column"><input type="text" id="totalOthers2" readonly></div>
+  <div class="column"><input type="text" id="totalOthers3" readonly></div>
+  <div class="column"><input type="text" id="totalOthers4" readonly></div>
+  <div class="column"><input type="text" id="totalOthers5" readonly></div>
+  <div class="column"><input type="text" id="totalOthers6" readonly></div>
+  <div class="column"><input type="text" id="totalOthers7" readonly></div>
+  <div class="column"><input type="text" id="totalOthers8" readonly></div>
+  <div class="column"><input type="text" id="totalOthers9" readonly></div>
+  <div class="column"><input type="text" id="totalOthers10" readonly></div>
+  <div class="column"><input type="text" id="totalOthers11" readonly></div>
+  <div class="column"><input type="text" id="totalOthers12" readonly></div>
+
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+Absenteeism %
+</div>
+
+
+
+</div>
+
+
+
+<!-- Others Comments Row -->
+<div class="row">
+  <div class="label-col">Others Comments</div>
+  <div class="column"><textarea class="comments-textarea" id="othersComments1"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="othersComments2"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="othersComments3"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="othersComments4"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="othersComments5"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="othersComments6"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="othersComments7"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="othersComments8"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="othersComments9"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="othersComments10"></textarea></div>
+  <div class="column"><textarea class="comments-textarea" id="othersComments11"></textarea></div>
+ <div class="column"><textarea class="comments-textarea" id="othersComments12"></textarea></div>
+
+
+<div class="column">
+    <input type="text" id="totalabs" readonly placeholder="0">
+  </div>
+
+
+</div>
+
+
+<!-- Total Stop Time Row -->
+<div class="row">
+  <div class="label-col">Total Stop Time</div>
+  <div class="column"><input type="text" id="totalStopTime1" readonly></div>
+  <div class="column"><input type="text" id="totalStopTime2" readonly></div>
+  <div class="column"><input type="text" id="totalStopTime3" readonly></div>
+  <div class="column"><input type="text" id="totalStopTime4" readonly></div>
+  <div class="column"><input type="text" id="totalStopTime5" readonly></div>
+  <div class="column"><input type="text" id="totalStopTime6" readonly></div>
+  <div class="column"><input type="text" id="totalStopTime7" readonly></div>
+  <div class="column"><input type="text" id="totalStopTime8" readonly></div>
+  <div class="column"><input type="text" id="totalStopTime9" readonly></div>
+  <div class="column"><input type="text" id="totalStopTime10" readonly></div>
+  <div class="column"><input type="text" id="totalStopTime11" readonly></div>
+  <div class="column"><input type="text" id="totalStopTime12" readonly></div>
+
+<div class="column" style="text-align:center; font-weight:bold; color:#333;">
+O/T Hours
+</div>
+
+
+</div>
+
+<!-- Planned Stop Time Row -->
+<div class="row">
+  <div class="label-col">Planned Stop Time</div>
+  <div class="column"><input type="text" id="plannedStopTime1"></div>
+  <div class="column"><input type="text" id="plannedStopTime2"></div>
+  <div class="column"><input type="text" id="plannedStopTime3"></div>
+  <div class="column"><input type="text" id="plannedStopTime4"></div>
+  <div class="column"><input type="text" id="plannedStopTime5"></div>
+  <div class="column"><input type="text" id="plannedStopTime6"></div>
+  <div class="column"><input type="text" id="plannedStopTime7"></div>
+  <div class="column"><input type="text" id="plannedStopTime8"></div>
+  <div class="column"><input type="text" id="plannedStopTime9"></div>
+  <div class="column"><input type="text" id="plannedStopTime10"></div>
+  <div class="column"><input type="text" id="plannedStopTime11"></div>
+  <div class="column"><input type="text" id="plannedStopTime12"></div>
+
+<div class="column"><input type="text" id="totalOT"></div>
+
+</div>
+
+
+<div class="row">
+    <div class="label-col">Planned Stop Comments</div>
+    <div class="column"><textarea class="comments-textarea" id="plannedStopComments1"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="plannedStopComments2"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="plannedStopComments3"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="plannedStopComments4"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="plannedStopComments5"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="plannedStopComments6"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="plannedStopComments7"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="plannedStopComments8"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="plannedStopComments9"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="plannedStopComments10"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="plannedStopComments11"></textarea></div>
+    <div class="column"><textarea class="comments-textarea" id="plannedStopComments12"></textarea></div>
+</div>
+
+
+
+<button type="submit">Submit</button>
+<button type="button" id="downloadCSV">Download CSV</button>
+
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAKZNk3Q-ZvhvZHr5kVtgTwTxLmHqWgwcA",
+    authDomain: "pms--agri.firebaseapp.com",
+    projectId: "pms--agri",
+    storageBucket: "pms--agri.appspot.com",
+    messagingSenderId: "769045619941",
+    appId: "1:769045619941:web:c8571e25478f75c168e00c"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  function timeToSeconds(t) {
+    if (!t) return 0;
+    const [h, m, s] = t.split(":").map(Number);
+    return (h || 0) * 3600 + (m || 0) * 60 + (s || 0);
+  }
+
+  function secondsToHMS(seconds) {
+    const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+    const secs = String(seconds % 60).padStart(2, '0');
+    return `${hrs}:${mins}:${secs}`;
+  }
+
+//////////////  function for calculating total time of dandoori ////////////
+
+function calcTotal(startId, endId, totalId) {
+    const start = document.getElementById(startId).value;
+    const end = document.getElementById(endId).value;
+    
+    if (start && end) {
+        const [sh, sm] = start.split(":").map(Number);
+        const [eh, em] = end.split(":").map(Number);
+        const startDate = new Date(0, 0, 0, sh, sm);
+        const endDate = new Date(0, 0, 0, eh, em);
+        let diffSeconds = (endDate - startDate) / 1000;
+        if (diffSeconds < 0) diffSeconds += 86400; // Handle overnight times
+        let diffMinutes = Math.round(diffSeconds / 60);
+
+        document.getElementById(totalId).value = diffMinutes > 0 ? diffMinutes : "";
+    } else {
+        document.getElementById(totalId).value = "";
+    }
+}
+
+//////////////////////////////////////////////////////////////////////
+
+
+function calcCombined(dandoriId, prodId, combinedId) {
+    const t1 = parseFloat(document.getElementById(dandoriId).value) || 0;
+    const t2 = parseFloat(document.getElementById(prodId).value) || 0;
+    
+    // Get the index from the combinedId, e.g., 'totalCombined1' becomes '1'
+    const index = combinedId.match(/\d+/)[0];
+    
+    // Get the planned stop time for this specific column
+    const plannedStop = parseFloat(document.getElementById(`plannedStopTime${index}`).value) || 0;
+    
+    // Correctly sum Dandoori (t1) and Production (t2) times
+    let totalMinutes = t1 + t2;
+    
+    // NOW, deduct the planned stop time from this combined total.
+    totalMinutes -= plannedStop; 
+    
+    if (totalMinutes > 0) {
+        document.getElementById(combinedId).value = totalMinutes;
+    } else {
+        document.getElementById(combinedId).value = "";
+    }
+    
+    calculateGSPH(index);
+}
+
+//////////////////////////////////////////////////////////////////////
+
+function updateCumulativeStrokes() {
+  let runningTotal = 0;
+  for (let i = 1; i <= 12; i++) {
+    const dieSetInput = document.getElementById(`dieSet${i}`);
+    const strokeInput = document.getElementById(`strokes${i}`);
+    const cumulativeField = document.getElementById(`cumulative${i}`);
+
+    // Check if the dieSet has a value and does NOT end with "-B"
+    // The trim() method removes any leading or trailing whitespace
+
+    if (dieSetInput.value.trim() !== "" && !dieSetInput.value.toUpperCase().trim().endsWith("-B")) {
+      const strokes = parseInt(strokeInput.value) || 0;
+      runningTotal += strokes;
+      cumulativeField.value = runningTotal;
+    } 
+
+
+  let maxValue = 0;
+  for (let i = 1; i <= 12; i++) {
+    const val = parseInt(document.getElementById(`cumulative${i}`).value) || 0;
+    if (val > maxValue) {
+      maxValue = val;
+    }
+  }
+  document.getElementById("totalCumulative").value = maxValue > 0 ? maxValue : "";
+  document.getElementById("dailyTotalCumulative").value = document.getElementById("totalCumulative").value || "";
+
+// ADD THIS NEW LINE
+  updateAverageGSPH();
+
+}
+// This is the new, corrected logic to find the maximum value
+    let maxValue = 0;
+    for (let i = 1; i <= 12; i++) {
+        const val = parseInt(document.getElementById(`cumulative${i}`).value) || 0;
+        if (val > maxValue) {
+            maxValue = val;
+        }
+    }
+    document.getElementById("totalCumulative").value = maxValue > 0 ? maxValue : "";
+    document.getElementById("dailyTotalCumulative").value = document.getElementById("totalCumulative").value || "";
+}
+
+
+
+  function calculateGSPH(index) {
+  const strokes = parseFloat(document.getElementById(`strokes${index}`).value) || 0;
+  const totalCombinedMinutes = parseFloat(document.getElementById(`totalCombined${index}`).value) || 0;
+  const gsphField = document.getElementById(`gsph${index}`);
+  const dieSetInput = document.getElementById(`dieSet${index}`);
+
+  if (dieSetInput.value.trim() !== "" && totalCombinedMinutes > 0) {
+    const gsph = (strokes / totalCombinedMinutes) * 60; // convert to strokes per hour
+    gsphField.value = gsph.toFixed(0);
+  } else {
+    gsphField.value = "";
+  }
+// Call the new function here to update the average GSPH
+  updateAverageGSPH();
+
+}
+
+///// new function for total dandoori time////
+
+
+function updateDailyTotalDandoori() {
+  let totalMinutes = 0;
+  for (let i = 1; i <= 12; i++) {
+    const dieSetInput = document.getElementById(`dieSet${i}`);
+    // Check if the dieSet exists and does NOT end with "-B"
+    if (dieSetInput.value.trim() !== "" && !dieSetInput.value.toUpperCase().trim().endsWith("-B")) {
+      const val = parseFloat(document.getElementById(`total${i}`).value) || 0;
+      totalMinutes += val;
+    }
+  }
+  document.getElementById("totalUD").value = totalMinutes > 0 ? totalMinutes : "";
+}
+
+
+
+///// new function for daily update total ////
+
+// New function to calculate the total of all 'Total Others'
+function updateDailyTotalOthers() {
+  let total = 0;
+  // Loop through the 12 columns
+  for (let i = 1; i <= 12; i++) {
+    // Get the value from the 'Total Others' input for each column
+    const val = parseFloat(document.getElementById(`totalOthers${i}`).value) || 0;
+    total += val;
+  }
+  // Update the 'Total Others' daily summary box (id="to")
+  document.getElementById("to").value = total > 0 ? total : "";
+}
+
+
+
+////////////////// new function for absentisim  //////
+
+
+function calculateAbsenteeism() {
+  const present = parseFloat(document.getElementById('totalpresent').value) || 0;
+  const absent = parseFloat(document.getElementById('totalabsent').value) || 0;
+  const absenteeismField = document.getElementById('totalabs');
+  
+  if (present + absent > 0) {
+    const total = present + absent;
+    const absenteeismPercentage = (absent / total) * 100;
+    
+    // Check if the value is a whole number
+    if (absenteeismPercentage % 1 === 0) {
+      // If it is, display it without decimals
+      absenteeismField.value = absenteeismPercentage;
+    } else {
+      // If not, display it rounded to two decimal places
+      absenteeismField.value = absenteeismPercentage.toFixed(2);
+    }
+  } else {
+    // Clear the field if there's no data
+    absenteeismField.value = '';
+  }
+}
+
+
+
+
+
+
+///// new function for avg U/D ////
+
+function updateAvgUD() {
+  let totalMinutes = 0;
+  let count = 0;
+  for (let i = 1; i <= 12; i++) {
+    const dieSetInput = document.getElementById(`dieSet${i}`);
+    const value = parseFloat(document.getElementById(`total${i}`).value);
+
+    // Only count and sum if dieSet is not empty and does NOT end with "-B"
+    if (dieSetInput.value.trim() !== "" && !dieSetInput.value.toUpperCase().trim().endsWith("-B") && !isNaN(value) && value > 0) {
+      totalMinutes += value;
+      count++;
+    }
+  }
+  const average = count > 0 ? totalMinutes / count : 0;
+  document.getElementById("avgUD").value = average > 0 ? average.toFixed(2) : "";
+}
+
+
+
+
+//// new function added for total MC Mnt time of each coloum ///// 
+
+function updateTotalMCMnt() {
+  for (let i = 1; i <= 12; i++) {
+    const v1 = parseFloat(document.getElementById(`lineStop1P${i}`).value) || 0;
+    const v2 = parseFloat(document.getElementById(`lineStop2P${i}`).value) || 0;
+    const v3 = parseFloat(document.getElementById(`lineStop3P${i}`).value) || 0;
+    const v4 = parseFloat(document.getElementById(`lineStop4P${i}`).value) || 0;
+    const total = v1 + v2 + v3 + v4;
+    document.getElementById(`totalMCMnt${i}`).value = total > 0 ? total : "";
+
+  }
+
+
+updateTotalStopTime(); // <--- ADD THIS LINE HERE
+
+
+//// calling the function of total of M/C mnt //// 
+updateDailyTotalMCMnt(); // <--- Call the new function here
+
+updateMTTimeTotal();
+
+}
+
+
+
+///////// new function for total material row display /////
+
+
+// New function to calculate the total of all 'Total M/C Mnt Time' boxes
+function updateMTTimeTotal() {
+  let total = 0;
+  // Loop through the 12 columns
+  for (let i = 1; i <= 12; i++) {
+    // Get the value from the 'Total M/C Mnt Time' input for each column
+    const val = parseFloat(document.getElementById(`totalMaterial${i}`).value) || 0;
+    total += val;
+  }
+  // Update the mttimetotal box with the calculated total
+  document.getElementById("mttimetotal").value = total > 0 ? total : "";
+
+  // 👈 Add this new line
+  updateTBTTotal();
+
+}
+
+
+
+/////// new function for total of all the breakdown times ////
+
+
+
+//////New function to calculate and update the TBT (Total Breakdown Time)
+function updateTBTTotal() {
+  const qcTime = parseFloat(document.getElementById("total of QC time").value) || 0;
+  const mtTimeTotal = parseFloat(document.getElementById("mttimetotal").value) || 0;
+  const dieMntTotal = parseFloat(document.getElementById("total of Die m/c mnt").value) || 0;
+  const mcMntTotal = parseFloat(document.getElementById("total of m/c mnt").value) || 0;
+
+// 👈 NEW LINE: Get the daily total of 'Others' (from the 'to' box)
+  const othersTotal = parseFloat(document.getElementById("to").value) || 0;
+
+// 👈 MODIFIED: Include 'othersTotal' in the sum
+  const total = qcTime + mtTimeTotal + dieMntTotal + mcMntTotal + othersTotal;
+
+
+
+
+  document.getElementById("tbt").value = total > 0 ? total : "";
+}
+
+
+
+
+
+/// new function for total die mnt time /// 
+
+
+function updateDailyTotalDieMnt() {
+  let total = 0;
+  for (let i = 1; i <= 12; i++) {
+    const val = parseFloat(document.getElementById(`totalDieMnt${i}`).value) || 0;
+    total += val;
+  }
+  document.getElementById("total of Die m/c mnt").value = total > 0 ? total : "";
+
+  // 👈 Add this new line
+  updateTBTTotal();
+
+}
+
+
+//// new function for total of QC time /// 
+
+function updateDailyTotalQCTime() {
+  let total = 0;
+  for (let i = 1; i <= 12; i++) {
+    const val = parseFloat(document.getElementById(`totalQC${i}`).value) || 0;
+    total += val;
+  }
+  document.getElementById("total of QC time").value = total > 0 ? total : "";
+
+  // 👈 Add this new line
+  updateTBTTotal();
+}
+
+
+
+//// new function for total rejections ////
+
+function updateTotalRejections() {
+  let total = 0;
+  for (let i = 1; i <= 12; i++) {
+    const dieSetInput = document.getElementById(`dieSet${i}`);
+    // Check if the dieSet exists and does NOT end with "-B"
+    if (dieSetInput.value.trim() !== "" && !dieSetInput.value.toUpperCase().trim().endsWith("-B")) {
+      let val = parseInt(document.getElementById(`rejections${i}`).value) || 0;
+      total += val;
+    }
+  }
+  document.getElementById("totalRejections").value = total;
+}
+
+
+
+
+//// new function added for total Die Mnt time of each coloum ///// 
+
+function updateTotalDieMnt() {
+  for (let i = 1; i <= 12; i++) {
+    const d1 = parseFloat(document.getElementById(`lineStopDie1P${i}`).value) || 0;
+    const d2 = parseFloat(document.getElementById(`lineStopDie2P${i}`).value) || 0;
+    const d3 = parseFloat(document.getElementById(`lineStopDie3P${i}`).value) || 0;
+    const d4 = parseFloat(document.getElementById(`lineStopDie4P${i}`).value) || 0;
+    const total = d1 + d2 + d3 + d4;
+    document.getElementById(`totalDieMnt${i}`).value = total > 0 ? total : "";
+
+
+updateTotalStopTime(); // <--- ADD THIS LINE HERE
+/// calling the function here// 
+  updateDailyTotalDieMnt();
+
+
+  }
+}
+
+////////// new function for total stop time /////
+
+// Function to calculate and update the Total Stop Time row (1 to 12)
+function updateTotalStopTime() {
+  for (let i = 1; i <= 12; i++) {
+    // 1. Get the sum of 'Total M/C Mnt Time' for this column
+    const totalMCMnt = parseFloat(document.getElementById(`totalMCMnt${i}`).value) || 0;
+    
+    // 2. Get the sum of 'Total Die Mnt Time' for this column
+    const totalDieMnt = parseFloat(document.getElementById(`totalDieMnt${i}`).value) || 0;
+    
+    // 3. Get the value of 'Total Material' for this column
+    const totalMaterial = parseFloat(document.getElementById(`totalMaterial${i}`).value) || 0;
+    
+    // 4. Get the value of 'Total QC' for this column
+    const totalQC = parseFloat(document.getElementById(`totalQC${i}`).value) || 0;
+    
+    // 5. Get the value of 'Total Others' for this column
+    const totalOthers = parseFloat(document.getElementById(`totalOthers${i}`).value) || 0;
+
+    // Calculate the total stop time for the current column
+    const totalStopTime = totalMCMnt + totalDieMnt + totalMaterial + totalQC + totalOthers;
+    
+    // Update the corresponding 'Total Stop Time' input field
+    const totalStopTimeField = document.getElementById(`totalStopTime${i}`);
+    totalStopTimeField.value = totalStopTime > 0 ? totalStopTime : "";
+  }
+}
+
+
+
+///// new function for Avg GSPH ///
+
+function updateAverageGSPH() {
+  const totalCumulative = parseFloat(document.getElementById("dailyTotalCumulative").value) || 0;
+  const loadTime = parseFloat(document.getElementById("Loadtime").value) || 0;
+  const avgGSPHField = document.getElementById("averageGSPH");
+
+  if (loadTime > 0) {
+    const avgGSPH = (totalCumulative / loadTime) * 60;
+    avgGSPHField.value = Math.round(avgGSPH);
+  } else {
+    avgGSPHField.value = "";
+  }
+}
+
+
+
+
+///// new function for calculating total of M/C mnt time /// 
+
+function updateDailyTotalMCMnt() {
+  let total = 0;
+  for (let i = 1; i <= 12; i++) {
+    const val = parseFloat(document.getElementById(`totalMCMnt${i}`).value) || 0;
+    total += val;
+  }
+  document.getElementById("total of m/c mnt").value = total > 0 ? total : "";
+
+  // 👈 Add this new line
+  updateTBTTotal();
+
+}
+
+
+//// new function added for calculating total load time ////
+
+
+function updateTotalLoadTime() {
+  let total = 0;
+  for (let i = 1; i <= 12; i++) {
+    const val = parseFloat(document.getElementById(`prodTotal${i}`).value) || 0;
+    total += val;
+  }
+  document.getElementById("totalLoadTime").value = total > 0 ? total : "";
+}
+
+
+
+//// 3 new functions added for total Materials, QC, Others of each coloum ///// 
+
+
+function updateTotalMaterial() {
+  for (let i = 1; i <= 12; i++) {
+    const value = parseFloat(document.getElementById(`material${i}`).value) || 0;
+    document.getElementById(`totalMaterial${i}`).value = value > 0 ? value : "";
+  }
+
+updateTotalStopTime(); // <--- ADD THIS LINE HERE
+
+}
+
+
+
+
+function updateTotalQC() {
+  for (let i = 1; i <= 12; i++) {
+    const value = parseFloat(document.getElementById(`qc${i}`).value) || 0;
+    document.getElementById(`totalQC${i}`).value = value > 0 ? value : "";
+
+
+updateTotalStopTime(); // <--- ADD THIS LINE HERE
+ updateDailyTotalQCTime(); // <-- Add this line
+  }
+}
+
+function updateTotalOthers() {
+  for (let i = 1; i <= 12; i++) {
+    const value = parseFloat(document.getElementById(`others${i}`).value) || 0;
+    document.getElementById(`totalOthers${i}`).value = value > 0 ? value : "";
+  }
+
+ updateTotalStopTime(); // <--- ADD THIS LINE HERE
+
+updateDailyTotalOthers();
+
+}
+
+
+
+///////////////  event listner for total time in dandoori //////////////////////////////
+
+ for (let i = 1; i <= 12; i++) {
+    document.getElementById(`start${i}`).addEventListener("change", () => {
+        calcTotal(`start${i}`, `end${i}`, `total${i}`); // REMOVED the plannedTimeId
+        calcCombined(`total${i}`, `prodTotal${i}`, `totalCombined${i}`);
+        updateDailyTotalDandoori();
+        updateAvgUD();
+    });
+
+    document.getElementById(`end${i}`).addEventListener("change", () => {
+        calcTotal(`start${i}`, `end${i}`, `total${i}`); // REMOVED the plannedTimeId
+        calcCombined(`total${i}`, `prodTotal${i}`, `totalCombined${i}`);
+        updateDailyTotalDandoori();
+        updateAvgUD();
+    });
+
+    // We now listen to the planned stop time input to trigger the COMBINED calculation.
+    // This is the key change in the event listener logic.
+    document.getElementById(`plannedStopTime${i}`).addEventListener("input", () => {
+        calcCombined(`total${i}`, `prodTotal${i}`, `totalCombined${i}`);
+    });
+
+    // The event listeners for the production times also need to be updated to
+    // not pass the planned time ID.
+    document.getElementById(`prodStart${i}`).addEventListener("change", () => {
+        calcTotal(`prodStart${i}`, `prodEnd${i}`, `prodTotal${i}`); // Removed plannedTimeId
+        calcCombined(`total${i}`, `prodTotal${i}`, `totalCombined${i}`);
+        updateTotalLoadTime(); 
+    });
+
+    document.getElementById(`prodEnd${i}`).addEventListener("change", () => {
+        calcTotal(`prodStart${i}`, `prodEnd${i}`, `prodTotal${i}`); // Removed plannedTimeId
+        calcCombined(`total${i}`, `prodTotal${i}`, `totalCombined${i}`);
+        updateTotalLoadTime(); 
+    });
+
+///////
+
+
+
+
+    document.getElementById(`strokes${i}`).addEventListener("input", () => {
+      updateCumulativeStrokes();
+      calculateGSPH(i); // Recalculate GSPH when strokes change
+    });
+
+    // Add event listener for dieSet input to trigger cumulative update and clear associated fields
+    document.getElementById(`dieSet${i}`).addEventListener("input", () => {
+        updateCumulativeStrokes();
+        calculateGSPH(i); // Also recalculate GSPH
+    });
+  }
+
+// Add event listeners for live update of Total M/C Mnt Time
+for (let i = 1; i <= 12; i++) {
+  ['lineStop1P', 'lineStop2P', 'lineStop3P', 'lineStop4P'].forEach(type => {
+    const field = document.getElementById(`${type}${i}`);
+    field.addEventListener("input", updateTotalMCMnt);
+  });
+}
+
+
+// Add event listeners for live update of Total Die Mnt Time
+for (let i = 1; i <= 12; i++) {
+  ['lineStopDie1P', 'lineStopDie2P', 'lineStopDie3P', 'lineStopDie4P'].forEach(type => {
+    const field = document.getElementById(`${type}${i}`);
+    field.addEventListener("input", updateTotalDieMnt);
+  });
+}
+
+//// adding event listner for back dates ///
+
+
+
+
+// Event listener to load data when the date or shift changes
+document.getElementById("entry_date").addEventListener("change", (e) => {
+    const selectedDate = e.target.value;
+    const selectedShift = document.getElementById("shiftInput").value;
+
+
+const selectedLine = document.getElementById("lineSelection").value;
+loadData(selectedDate, selectedShift, selectedLine);
+
+
+
+
+});
+
+
+///// new listner ///
+
+document.getElementById("shiftInput").addEventListener("change", (e) => {
+    const selectedDate = document.getElementById("entry_date").value;
+    const selectedShift = e.target.value;
+    const selectedLine = document.getElementById("lineSelection").value;
+loadData(selectedDate, selectedShift, selectedLine);
+});
+
+
+
+//////////////
+
+document.getElementById("lineSelection").addEventListener("change", (e) => {
+    const selectedDate = document.getElementById("entry_date").value;
+    const selectedShift = document.getElementById("shiftInput").value;
+    const selectedLine = e.target.value;
+    loadData(selectedDate, selectedShift, selectedLine);
+});
+
+
+
+//// adding 3 event listners //// 
+
+
+for (let i = 1; i <= 12; i++) {
+  document.getElementById(`material${i}`).addEventListener("input", updateTotalMaterial);
+  document.getElementById(`qc${i}`).addEventListener("input", updateTotalQC);
+  document.getElementById(`others${i}`).addEventListener("input", updateTotalOthers);
+}
+
+
+////////// adding event listner for New Avg GSPH ///////
+
+
+document.getElementById("Loadtime").addEventListener("input", updateAverageGSPH);
+
+
+
+
+// Add new listeners for Present and Absent fields
+  document.getElementById('totalpresent').addEventListener('input', calculateAbsenteeism);
+  document.getElementById('totalabsent').addEventListener('input', calculateAbsenteeism);
+
+
+
+
+/// adding total rejections 
+
+// Live update of total rejections
+document.querySelectorAll("[id^='rejections']").forEach(input => {
+  input.addEventListener("input", updateTotalRejections);
+});
+
+async function loadData(dateToLoad, shiftToLoad, lineToLoad) {
+
+
+    // If a date is not provided, use today's date
+    const selectedDate = dateToLoad || new Date().toISOString().split("T")[0];
+    document.getElementById('entry_date').value = selectedDate;
+
+
+// Check if both a date and a shift are selected
+
+if (!selectedDate || !shiftToLoad || !lineToLoad) {
+
+    // Optionally, alert the user or just exit the function
+    return;
+}
+const uniqueDocId = `${selectedDate}_${shiftToLoad}_${lineToLoad}`;
+const ref = doc(db, "dieSets", uniqueDocId);
+
+
+    const snap = await getDoc(ref);
+
+
+
+
+
+    if (snap.exists()) {
+      const data = snap.data();
+      for (let i = 1; i <= 12; i++) {
+        document.getElementById(`dieSet${i}`).value = data[`dieSet${i}`] || "";
+        document.getElementById(`start${i}`).value = data[`start${i}`] || "";
+        document.getElementById(`end${i}`).value = data[`end${i}`] || "";
+        document.getElementById(`prodStart${i}`).value = data[`prodStart${i}`] || "";
+        document.getElementById(`prodEnd${i}`).value = data[`prodEnd${i}`] || "";
+        document.getElementById(`strokes${i}`).value = data[`strokes${i}`] || "";
+        document.getElementById(`rejections${i}`).value = data[`rejections${i}`] || "";
+        
+        // Load data for all 4 P fields and their comments (M/C Mnt)
+        document.getElementById(`lineStop1P${i}`).value = data[`lineStop1P${i}`] || "";
+        document.getElementById(`lineStopComments1P${i}`).value = data[`lineStopComments1P${i}`] || "";
+        document.getElementById(`lineStop2P${i}`).value = data[`lineStop2P${i}`] || "";
+        document.getElementById(`lineStopComments2P${i}`).value = data[`lineStopComments2P${i}`] || "";
+        document.getElementById(`lineStop3P${i}`).value = data[`lineStop3P${i}`] || "";
+        document.getElementById(`lineStopComments3P${i}`).value = data[`lineStopComments3P${i}`] || "";
+        document.getElementById(`lineStop4P${i}`).value = data[`lineStop4P${i}`] || "";
+        document.getElementById(`lineStopComments4P${i}`).value = data[`lineStopComments4P${i}`] || "";
+
+/// load data for total dandoori times ////
+
+document.getElementById("totalUD").value = data["totalUD"] || "";
+
+
+///// load data for load time //// 
+
+
+document.getElementById("Loadtime").value = data.Loadtime || "";
+
+///// load data for line selection /////
+
+
+document.getElementById("lineSelection").value = data.lineSelection || "";
+
+
+//// load data for present  ///////
+
+document.getElementById("totalpresent").value = data["totalpresent"] || "";
+
+
+//// load data for Absent  ///////
+
+document.getElementById("totalabsent").value = data["totalabsent"] || "";
+
+//// load data for Absentism  ///////
+
+document.getElementById("totalabs").value = data["totalabs"] || "";
+
+//// load data for OT  ///////
+
+document.getElementById("totalOT").value = data["totalOT"] || "";
+
+
+
+
+//// load data for shift and line /// 
+document.getElementById("shiftInput").value = data.shiftInput || "";
+document.getElementById("userOperator").value = data.userOperator || "";
+
+
+//// load data for avg U/D ////
+
+document.getElementById("avgUD").value = data["avgUD"] || "";
+
+
+    //// load data for the single total block /// 
+
+document.getElementById("totalLoadTime").value = data["totalLoadTime"] || "";
+
+
+         // Load data for Material 
+
+        document.getElementById(`material${i}`).value = data[`material${i}`] || "";             
+
+
+         // Load data for Material comments
+
+
+        document.getElementById(`comments2_${i}`).value = data[`comments2_${i}`] || "";
+
+//// load data for total rejections //// 
+
+document.getElementById("totalRejections").value = data["totalRejections"] || "0";
+
+/// load data for total of M/C mnt /// 
+
+
+    document.getElementById("total of m/c mnt").value = data["totalOfMCMnt"] || "";
+
+
+       // Load data for QC
+
+        document.getElementById(`qc${i}`).value = data[`qc${i}`] || "";
+
+
+       // Load data for QC comments
+      
+       document.getElementById(`qcComments${i}`).value = data[`qcComments${i}`] || "";
+
+     
+       // load data for others and other comments
+
+       document.getElementById(`others${i}`).value = data[`others${i}`] || "";
+       document.getElementById(`othersComments${i}`).value = data[`othersComments${i}`] || "";
+
+
+      // load data for total stop time and planned stop time
+
+        document.getElementById(`totalStopTime${i}`).value = data[`totalStopTime${i}`] || "";
+        document.getElementById(`plannedStopTime${i}`).value = data[`plannedStopTime${i}`] || "";
+
+// ADD THIS NEW LINE Load data for planned stop comments
+document.getElementById(`plannedStopComments${i}`).value = data[`plannedStopComments${i}`] || "";     
+
+
+    // load data for total M/C maint ///
+
+       document.getElementById(`totalMCMnt${i}`).value = data[`totalMCMnt${i}`] || "";
+
+    /// load data for total of Die Mnt // 
+
+    document.getElementById("total of Die m/c mnt").value = data["totalOfDieMnt"] || "";
+
+
+
+///////
+
+
+// New line to load the total M/C Mnt time
+    document.getElementById("mttimetotal").value = data["mttimetotal"] || "";
+
+
+/// load data for daily total commulative///
+
+document.getElementById("dailyTotalCumulative").value =
+    document.getElementById("totalCumulative").value || "";
+
+
+///// load data for total breakdown time /////
+
+
+// New line to load the total Breakdown Time
+document.getElementById("tbt").value = data["tbt"] || "";
+
+
+
+
+    // load data for total Die maint ///
+
+       document.getElementById(`totalDieMnt${i}`).value = data[`totalDieMnt${i}`] || "";
+
+   //// load data for 3 ---- material, QC and others /////
+
+
+document.getElementById(`totalMaterial${i}`).value = data[`totalMaterial${i}`] || "";
+document.getElementById(`totalQC${i}`).value = data[`totalQC${i}`] || "";
+document.getElementById(`totalOthers${i}`).value = data[`totalOthers${i}`] || "";
+
+        // Load data for the new Die Mnt fields and their comments
+
+
+
+        document.getElementById(`lineStopDie1P${i}`).value = data[`lineStopDie1P${i}`] || "";
+        document.getElementById(`lineStopDieComments1P${i}`).value = data[`lineStopDieComments1P${i}`] || "";
+        document.getElementById(`lineStopDie2P${i}`).value = data[`lineStopDie2P${i}`] || "";
+        document.getElementById(`lineStopDieComments2P${i}`).value = data[`lineStopDieComments2P${i}`] || "";
+        document.getElementById(`lineStopDie3P${i}`).value = data[`lineStopDie3P${i}`] || "";
+        document.getElementById(`lineStopDieComments3P${i}`).value = data[`lineStopDieComments3P${i}`] || "";
+        document.getElementById(`lineStopDie4P${i}`).value = data[`lineStopDie4P${i}`] || "";
+        document.getElementById(`lineStopDieComments4P${i}`).value = data[`lineStopDieComments4P${i}`] || "";
+        
+
+       // load data for standard time ///
+
+document.getElementById(`standardTime${i}`).value = data[`standardTime${i}`] || "";
+
+
+        // Trigger calculations for all fields for this row
+        calcTotal(`start${i}`, `end${i}`, `total${i}`);
+        calcTotal(`prodStart${i}`, `prodEnd${i}`, `prodTotal${i}`);
+        calcCombined(`total${i}`, `prodTotal${i}`, `totalCombined${i}`);
+      }
+      updateCumulativeStrokes();  // Call once after all data is loaded to set cumulative correctly
+
+updateTotalMCMnt(); 
+
+//// for loading /// 
+updateTotalDieMnt();
+
+///// for trigring load for 3 material, others and QC /////
+
+
+ updateDailyTotalDieMnt();
+updateTotalMaterial();
+updateTotalQC();
+updateTotalOthers();
+
+// 👈 ADD THIS NEW LINE
+    updateDailyTotalOthers();
+
+updateTotalLoadTime();
+updateTotalRejections();
+ updateTotalMCMnt();
+
+updateTotalStopTime(); // <--- ADD THIS LINE HERE (before calculateAbsenteeism)
+
+    // Call the new calculation function after all relevant data is loaded
+    calculateAbsenteeism();
+
+// 👇 THIS IS THE NEW LINE YOU NEED TO ADD
+        updateDailyTotalDandoori();
+updateAvgUD(); // 👈 ADD THIS LINE
+
+    }
+  }
+
+  document.getElementById("productionForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+
+
+// 1. Recalculate all required subtotals and cumulative values
+    updateCumulativeStrokes(); // Ensure cumulative strokes are up to date
+    updateTotalMCMnt(); 
+    updateDailyTotalDandoori(); 
+    updateTotalRejections();
+    calculateAbsenteeism();
+
+    // --- Start of new lines for accurate submission ---
+    // Ensure all component totals for Stop Time are up-to-date
+    updateTotalMaterial();
+    updateTotalQC();
+    updateTotalOthers();
+    
+    // 👇 THIS IS THE CRITICAL INSERTION POINT (Final calculation before save)
+    updateTotalStopTime(); // <--- ADD THIS LINE HERE
+    // --- End of new lines for accurate submission ---
+
+
+
+
+
+// Get the date and the selected shift from your form
+const selectedDate = document.getElementById("entry_date").value;
+const selectedShift = document.getElementById("shiftInput").value;
+const selectedLine = document.getElementById("lineSelection").value;
+
+// 🛑 IMPORTANT: This checks if the user has selected both a date and a shift.
+if (!selectedDate || !selectedShift || !selectedLine) {
+  alert("Please select a date and a shift before submitting.");
+  return;
+}
+
+// Create the unique document ID by combining the date and the shift
+const uniqueDocId = `${selectedDate}_${selectedShift}_${selectedLine}`;
+
+
+
+
+
+    const data = {};
+    for (let i = 1; i <= 12; i++) {
+
+
+      // Re-calculate everything one last time before saving to ensure data consistency
+
+      calcTotal(`start${i}`, `end${i}`, `total${i}`);
+      calcTotal(`prodStart${i}`, `prodEnd${i}`, `prodTotal${i}`);
+      calcCombined(`total${i}`, `prodTotal${i}`, `totalCombined${i}`); // This call will also trigger calculateGSPH(i)
+      
+      data[`dieSet${i}`] = document.getElementById(`dieSet${i}`).value;
+      data[`start${i}`] = document.getElementById(`start${i}`).value;
+      data[`end${i}`] = document.getElementById(`end${i}`).value;
+      data[`total${i}`] = document.getElementById(`total${i}`).value;
+      data["Loadtime"] = document.getElementById("Loadtime").value;
+      data[`prodStart${i}`] = document.getElementById(`prodStart${i}`).value;
+      data[`prodEnd${i}`] = document.getElementById(`prodEnd${i}`).value;
+      data[`prodTotal${i}`] = document.getElementById(`prodTotal${i}`).value;
+      data[`totalCombined${i}`] = document.getElementById(`totalCombined${i}`).value;
+      data[`strokes${i}`] = document.getElementById(`strokes${i}`).value;
+
+///// adding standard time /////
+
+data[`standardTime${i}`] = document.getElementById(`standardTime${i}`).value;
+
+      data[`rejections${i}`] = document.getElementById(`rejections${i}`).value;
+      data[`cumulative${i}`] = document.getElementById(`cumulative${i}`).value;
+      data[`gsph${i}`] = document.getElementById(`gsph${i}`).value; // Save the calculated GSPH
+      
+
+
+//////// save data for Avg gsph ///// 
+
+data["averageGSPH"] = document.getElementById("averageGSPH").value;
+
+
+      // Save data for all 4 P fields and their comments (M/C Mnt)
+      data[`lineStop1P${i}`] = document.getElementById(`lineStop1P${i}`).value;
+      data[`lineStopComments1P${i}`] = document.getElementById(`lineStopComments1P${i}`).value;
+      data[`lineStop2P${i}`] = document.getElementById(`lineStop2P${i}`).value;
+      data[`lineStopComments2P${i}`] = document.getElementById(`lineStopComments2P${i}`).value;
+      data[`lineStop3P${i}`] = document.getElementById(`lineStop3P${i}`).value;
+      data[`lineStopComments3P${i}`] = document.getElementById(`lineStopComments3P${i}`).value;
+      data[`lineStop4P${i}`] = document.getElementById(`lineStop4P${i}`).value;
+      data[`lineStopComments4P${i}`] = document.getElementById(`lineStopComments4P${i}`).value;
+
+      // Save data for the new Die Mnt fields and their comments
+      data[`lineStopDie1P${i}`] = document.getElementById(`lineStopDie1P${i}`).value;
+      data[`lineStopDieComments1P${i}`] = document.getElementById(`lineStopDieComments1P${i}`).value;
+      data[`lineStopDie2P${i}`] = document.getElementById(`lineStopDie2P${i}`).value;
+      data[`lineStopDieComments2P${i}`] = document.getElementById(`lineStopDieComments2P${i}`).value;
+      data[`lineStopDie3P${i}`] = document.getElementById(`lineStopDie3P${i}`).value;
+      data[`lineStopDieComments3P${i}`] = document.getElementById(`lineStopDieComments3P${i}`).value;
+      data[`lineStopDie4P${i}`] = document.getElementById(`lineStopDie4P${i}`).value;
+      data[`lineStopDieComments4P${i}`] = document.getElementById(`lineStopDieComments4P${i}`).value;
+
+
+
+// New line to save the total M/C Mnt time
+data["mttimetotal"] = document.getElementById("mttimetotal").value;
+
+
+
+// Save the new daily summary value to Firestore
+data["totalOfDieMnt"] = document.getElementById("total of Die m/c mnt").value;
+
+// 👈 ADD THIS NEW LINE to save the calculated total from the 'to' box
+data["totalOfOthers"] = document.getElementById("to").value;
+
+// New line to save the total Breakdown Time
+data["tbt"] = document.getElementById("tbt").value;
+
+
+
+
+     /// save data for Material 
+
+     data[`material${i}`] = document.getElementById(`material${i}`).value;
+
+
+     /// save data for Material comments
+
+    ////// save data for Present //////
+
+
+data["totalpresent"] = document.getElementById("totalpresent").value;
+
+    ////// save data for Present //////
+
+
+data["totalabsent"] = document.getElementById("totalabsent").value;
+
+
+
+ ////// save data for total Abs //////
+
+
+data["totalabs"] = document.getElementById("totalabs").value;
+
+////// save data for total OT //////
+
+
+data["totalOT"] = document.getElementById("totalOT").value;
+
+
+
+
+    //// save data for shift and line ///
+
+data.shiftInput = selectedShift;
+data.userOperator = document.getElementById("userOperator").value;
+data.lineSelection = selectedLine;
+
+
+     /// save data for QC
+
+    data[`qc${i}`] = document.getElementById(`qc${i}`).value;
+
+    /// save data for QC comments 
+
+    data[`qcComments${i}`] = document.getElementById(`qcComments${i}`).value;
+
+// 👇 NEW LINE to save the calculated value of totalUD
+    data["totalUD"] = document.getElementById("totalUD").value;
+
+/// 
+data["avgUD"] = document.getElementById("avgUD").value; // 👈 ADD THIS LINE
+
+
+//// save data for total rejections /// 
+
+data["totalRejections"] = document.getElementById("totalRejections").value;
+
+   /// save data for others and other comments
+
+    data[`others${i}`] = document.getElementById(`others${i}`).value;
+    data[`othersComments${i}`] = document.getElementById(`othersComments${i}`).value;
+
+   /// Save data for total stop time and planned stop time 
+
+   data[`totalStopTime${i}`] = document.getElementById(`totalStopTime${i}`).value;
+   data[`plannedStopTime${i}`] = document.getElementById(`plannedStopTime${i}`).value;
+
+
+
+//////// saving data for planned stop time comments /////
+
+
+data[`plannedStopComments${i}`] = document.getElementById(`plannedStopComments${i}`).value;
+
+
+/// save the data to firebase of total of QC time ///
+
+
+data["totalOfQCTime"] = document.getElementById("total of QC time").value;
+
+   /// save data to firebase for total production time single block////
+
+data["totalLoadTime"] = document.getElementById("totalLoadTime").value;
+
+
+/// save data to firebase for total M/C mnt time
+
+
+data[`totalMCMnt${i}`] = document.getElementById(`totalMCMnt${i}`).value;
+
+
+///// save data to firebase for total of M/C mnt time ////
+
+
+  data["totalOfMCMnt"] = document.getElementById("total of m/c mnt").value;
+
+
+/// save data to firebase for total Die mnt time
+
+data[`totalDieMnt${i}`] = document.getElementById(`totalDieMnt${i}`).value;
+
+
+///// save data to firebase for 3 ///
+
+
+data[`totalMaterial${i}`] = document.getElementById(`totalMaterial${i}`).value;
+data[`totalQC${i}`] = document.getElementById(`totalQC${i}`).value;
+data[`totalOthers${i}`] = document.getElementById(`totalOthers${i}`).value;
+
+    
+     data[`comments2_${i}`] = document.getElementById(`comments2_${i}`).value;
+   
+    
+    }
+
+
+// 🟢 ADD THE NEW LINES HERE
+  data.shiftInput = selectedShift;
+  data.lineSelection = document.getElementById("lineSelection").value;
+  data.userOperator = document.getElementById("userOperator").value;
+
+
+/////////////////////////////////////////////////////////////////////
+
+data["totalCumulative"] = document.getElementById("totalCumulative").value;
+
+
+
+// 🛑 OLD: This check is now redundant because it was moved to the top of the function.
+// if (!selectedDate) {
+//     alert("Please select a date before submitting.");
+//     return;
+// }
+
+// 🛑 This is the critical change!
+// Now we use the uniqueDocId we created at the beginning of the function.
+await setDoc(doc(db, "dieSets", uniqueDocId), data);
+alert("Data saved to Firebase!");
+});
+
+
+
+
+
+
+
+
+
+
+
+function updateDateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-US');
+    document.getElementById('current_time').textContent = `Time: ${timeString}`;
+}
+
+// Function to set the initial date in the new date picker
+function setInitialDate() {
+    const now = new Date();
+    const today = now.toISOString().split("T")[0]; // format YYYY-MM-DD
+    document.getElementById('entry_date').value = today;
+}
+
+setInitialDate(); // Call this function on page load
+
+
+  setInterval(updateDateTime, 1000);
+  updateDateTime();
+
+// Add this new line to make the button work
+document.getElementById("downloadCSV").addEventListener("click", exportToCSV);
+
+// New function to handle CSV download
+function exportToCSV() {
+    // Collect data from all inputs
+
+const rows = [];
+    const headers = [
+        "Entry Date", "Shift", "User/Operator", "Line", "Die Set", "Dandoori Start", "Dandoori End", "Dandoori Total",
+        "Production Start", "Production End", "Total of Production ( load time) ", "Load Time", "Standard Time", "Total(UD+L)",
+        "Strokes", "Rejections", "Cumulative", "GSPH",
+        "M/C Mnt 1P", "Comments 1P", "M/C Mnt 2P", "Comments 2P", "M/C Mnt 3P", "Comments 3P", "M/C Mnt 4P", "Comments 4P", "Total M/C Mnt",
+        "Die Mnt 1P", "Comments Die 1P", "Die Mnt 2P", "Comments Die 2P", "Die Mnt 3P", "Comments Die 3P", "Die Mnt 4P", "Comments Die 4P", "Total Die Mnt",
+        "Material", "Total Material", "Material Comments",
+        "QC", "Total QC", "QC Comments",
+        "Others", "Total Others", "Others Comments",
+        "Total Stop Time", "Planned Stop Time",
+        "Total Strokes", "Avg GSPH", "Total Rejections", "Total U/D", "Avg U/D", "Total Present", "Total Absent", "Absenteeism %", "O/T Hours"
+    ];
+
+    rows.push(headers.join(',')); // Add headers to the CSV content
+
+    // Loop through each of the 12 columns
+    for (let i = 1; i <= 12; i++) {
+        const data = [
+            document.getElementById("entry_date").value || "",
+            document.getElementById("shiftInput").value || "",
+            document.getElementById("userOperator").value || "",
+            document.getElementById("lineSelection").value || "",
+            document.getElementById(`dieSet${i}`).value || "",
+            document.getElementById(`start${i}`).value || "",
+            document.getElementById(`end${i}`).value || "",
+            document.getElementById(`total${i}`).value || "",
+            document.getElementById(`prodStart${i}`).value || "",
+            document.getElementById(`prodEnd${i}`).value || "",
+            document.getElementById(`prodTotal${i}`).value || "",
+            document.getElementById("Loadtime").value || "",
+            document.getElementById(`standardTime${i}`).value || "",
+            document.getElementById(`totalCombined${i}`).value || "",
+            document.getElementById(`strokes${i}`).value || "",
+            document.getElementById(`rejections${i}`).value || "",
+            document.getElementById(`cumulative${i}`).value || "",
+            document.getElementById(`gsph${i}`).value || "",
+            document.getElementById(`lineStop1P${i}`).value || "",
+            document.getElementById(`lineStopComments1P${i}`).value.replace(/"/g, '""') || "",
+            document.getElementById(`lineStop2P${i}`).value || "",
+            document.getElementById(`lineStopComments2P${i}`).value.replace(/"/g, '""') || "",
+            document.getElementById(`lineStop3P${i}`).value || "",
+            document.getElementById(`lineStopComments3P${i}`).value.replace(/"/g, '""') || "",
+            document.getElementById(`lineStop4P${i}`).value || "",
+            document.getElementById(`lineStopComments4P${i}`).value.replace(/"/g, '""') || "",
+            document.getElementById(`totalMCMnt${i}`).value || "",
+            document.getElementById(`lineStopDie1P${i}`).value || "",
+            document.getElementById(`lineStopDieComments1P${i}`).value.replace(/"/g, '""') || "",
+            document.getElementById(`lineStopDie2P${i}`).value || "",
+            document.getElementById(`lineStopDieComments2P${i}`).value.replace(/"/g, '""') || "",
+            document.getElementById(`lineStopDie3P${i}`).value || "",
+            document.getElementById(`lineStopDieComments3P${i}`).value.replace(/"/g, '""') || "",
+            document.getElementById(`lineStopDie4P${i}`).value || "",
+            document.getElementById(`lineStopDieComments4P${i}`).value.replace(/"/g, '""') || "",
+            document.getElementById(`totalDieMnt${i}`).value || "",
+            document.getElementById(`material${i}`).value || "",
+            document.getElementById(`totalMaterial${i}`).value || "",
+            document.getElementById(`comments2_${i}`).value.replace(/"/g, '""') || "",
+            document.getElementById(`qc${i}`).value || "",
+            document.getElementById(`totalQC${i}`).value || "",
+            document.getElementById(`qcComments${i}`).value.replace(/"/g, '""') || "",
+            document.getElementById(`others${i}`).value || "",
+            document.getElementById(`totalOthers${i}`).value || "",
+            document.getElementById(`othersComments${i}`).value.replace(/"/g, '""') || "",
+            document.getElementById(`totalStopTime${i}`).value || "",
+            document.getElementById(`plannedStopTime${i}`).value || "",
+            
+
+            document.getElementById("dailyTotalCumulative").value || "",
+            document.getElementById("averageGSPH").value || "",
+            document.getElementById("totalRejections").value || "",
+            document.getElementById("totalUD").value || "",
+            document.getElementById("avgUD").value || "",
+
+
+
+            document.getElementById("totalpresent").value || "",
+            document.getElementById("totalabsent").value || "",
+            document.getElementById("totalabs").value || "",
+            document.getElementById("totalOT").value || ""
+        ];
+
+        // Enclose each data item in double quotes to handle commas within a field
+        const formattedData = data.map(item => `"${item}"`);
+        rows.push(formattedData.join(','));
+    }
+
+    // Combine all rows into a single CSV string
+    const csvContent = "data:text/csv;charset=utf-8," + rows.join('\n');
+
+    // Create a temporary link element and trigger the download
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+
+    const date = document.getElementById("entry_date").value || "report";
+    const shift = document.getElementById("shiftInput").value || "shift";
+    const userOperator = document.getElementById("userOperator").value || "userOperator";
+    const line = document.getElementById("lineSelection").value || "line";
+    const filename = `${date}_${shift}_${line}_production_data.csv`;
+
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+
+
+
+
+</script>
+</form>
+</body>
+</html>
