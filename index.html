@@ -182,6 +182,12 @@
         const loginButton = document.getElementById("loginButton");
         const errorMsg = document.getElementById("errorMsg");
 
+        // CRITICAL UPDATE: Custom redirects for specific users
+        const customRedirects = {
+            "uzair.ali@asc.com": "SP.html",
+            "sarfaraz.ahmed@asc.com": "SP.html"
+        };
+
         loginForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             errorMsg.textContent = "";
@@ -191,37 +197,40 @@
             const email = document.getElementById("email").value.trim();
             const password = document.getElementById("password").value.trim();
             
-            // Define the names/email domain for user handling
+            // Extract username for personalized greeting
             const userName = email.split('@')[0]; 
 
             try {
                 await auth.signInWithEmailAndPassword(email, password);
-                const user = auth.currentUser;
                 
                 // --- PMS REDIRECT LOGIC ---
                 
-                // CRITICAL UPDATE: Target page is now the production monitoring file
+                // 1. Set the default redirect page for all other users
                 let targetUrl = "41 for total others.html"; 
                 
-                // Pass the extracted username to the selection page for a personalized welcome
+                // 2. Check if the user's email is in the customRedirects map
+                if (customRedirects[email]) {
+                    targetUrl = customRedirects[email]; // Overwrite with the custom page (SP.html)
+                } 
+
+                // 3. Construct the final URL with the user parameter
                 const finalRedirectUrl = `${targetUrl}?user=${userName}`;
                 
                 window.location.href = finalRedirectUrl;
 
             } 
-
             catch (error) {
                 Swal.fire({
                     icon: 'error',
                     title: 'Login Failed',
                     text: 'Incorrect email or password. Please try again.',
-                    confirmButtonColor: '#004d99' /* UPDATED confirm button color (Primary Blue) */
+                    confirmButtonColor: '#004d99'
                 });
             }
 
             finally {
                 loginButton.disabled = false;
-                loginButton.textContent = "LOGIN TO PMS"; /* UPDATED Button Text */
+                loginButton.textContent = "LOGIN TO PMS";
             }
         });
     </script>
