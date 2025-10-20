@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Production Monitoring - Date Range CSV Download (Final Optimized)</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 30px; background-color: #f4f4f4; }
+    form { background: white; padding: 20px; border-radius: 10px; max-width: 600px; margin: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h2 { margin-bottom: 20px; }
+    .input-group { margin-bottom: 15px; display: flex; gap: 20px; align-items: center; }
+    label { font-weight: bold; width: 100px; }
+    input[type="date"], select { padding: 8px; border: 1px solid #ccc; border-radius: 5px; flex-grow: 1; }
+    button { padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+    button:hover { background-color: #0056b3; }
+    #statusMessage { margin-top: 20px; font-weight: bold; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+
+<h2>Production Data Download (Date Range)</h2>
+
+<form id="downloadForm">
+  <div class="input-group">
+    <label for="startDate">Start Date:</label>
+    <input type="date" id="startDate" required>
+  </div>
+
+  <div class="input-group">
+    <label for="endDate">End Date:</label>
+    <input type="date" id="endDate" required>
+  </div>
+  
+  <div class="input-group">
+    <label for="shiftSelection">Shift:</label>
+    <select id="shiftSelection" required>
+      <option value="" disabled selected>Select Shift</option>
+      <option value="A">A</option>
+      <option value="C">C</option>
+      <option value="All">All Shifts (Recommended)</option>
+    </select>
+  </div>
+  
+  <div class="input-group">
+    <label for="lineSelection">Line:</label>
+    <select id="lineSelection" required>
+      <option value="" disabled selected>Select Line</option>
+      <option value="Komatsu">Komatsu</option>
+      <option value="Jier">Jier</option>
+      <option value="All">All Lines (Recommended)</option>
+    </select>
+  </div>
+  
+  <button type="submit">Download Combined CSV</button>
+  <p id="statusMessage"></p>
+</form>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAKZNk3Q-ZvhvZHr5kVtgTwTxLmHqWgwcA", 
+    authDomain: "pms--agri.firebaseapp.com",
+    projectId: "pms--agri",
+    storageBucket: "pms--agri.appspot.com",
+    messagingSenderId: "769045619941",
+    appId: "1:769045619941:web:c8571e25478f75c168e00c"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const statusMessage = document.getElementById('statusMessage');
+
+  // --- Helper Functions (Standard) ---
+  function formatDate(dateString) {
+    if (!dateString) return null;
+    return dateString.split('T')[0];
+  }
+
+  function getDatesInRange(startDateString, endDateString) {
+      const dates = [];
+      const oneDay = 24 * 60 * 60 * 1000;
+      
+      const startMillis = new Date(startDateString + 'T00:00:00Z').getTime();
+      const endMillis = new Date(endDateString + 'T00:00:00Z').getTime();
+
+      for (let currentMillis = startMillis; currentMillis <= endMillis; currentMillis += oneDay) {
+          const date = new Date(currentMillis);
+          
+          const year = date.getUTCFullYear();
+          const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+          const day = String(date.getUTCDate()).padStart(2, '0');
+          
+          dates.push(`${year}-${month}-${day}`);
+      }
+      return dates;
+  }
+  
+  // ----------------------------------------------------------------------------------
+  // FINAL REVISED FUNCTION: Generates rows only for stop events (timeValue > 0) 
+  // and includes the corresponding Comment.
+  // ----------------------------------------------------------------------------------
+  function convertToCSV(allData) {
+    if (allData.length === 0) return null;
+    
+    // Define all possible stop/downtime fields and their corresponding human-readable labels 
+    // and the specific comment field name.
+    const stopFieldsMap = {
+      // Time Field Name        : [Human Label, Comment Field Name]
+      lineStop1P: ["M/C Mnt 1P", "lineStopComments1P"],
+      lineStop2P: ["M/C Mnt 2P", "lineStopComments2P"],
+      lineStop3P: ["M/C Mnt 3P", "lineStopComments3P"],
+      lineStop4P: ["M/C Mnt 4P", "lineStopComments4P"],
+      
+      // Die Maintenance Stops
+      lineStopDie1P: ["Die Mnt 1P", "lineStopDieComments1P"],
+      lineStopDie2P: ["Die Mnt 2P", "lineStopDieComments2P"],
+      lineStopDie3P: ["Die Mnt 3P", "lineStopDieComments3P"],
+      lineStopDie4P: ["Die Mnt 4P", "lineStopDieComments4P"],
+      
+      // Other Categories (QC, Material, Others)
+      qc: ["QC Stop", "qcComments"], 
+      material: ["Material Stop", "comments2_"], // Assuming 'comments2_' is the material comment prefix
+      others: ["Others Stop", "othersComments"] 
+    };
+
+    // New, fixed set of headers
+    const headers = [
+      "Date", "Shift", "Operator Name", "Line", "Die Set", 
+      "Stop Reason", "Time (Minutes)", "Comment" // NEW COLUMN
+    ];
+    
+    const rows = [headers.join(',')];
+    
+    allData.forEach(dayData => {
+      // Loop up to 15 entries for a single day/shift/line document
+      for (let i = 1; i <= 15; i++) { 
+        const dieSetKey = `dieSet${i}`;
+        
+        // Only process if the Die Set entry exists
+        if (dayData[dieSetKey]) {
+          
+          // Check all stop time fields for this entry (i)
+          for (const [fieldPrefix, [reasonLabel, commentPrefix]] of Object.entries(stopFieldsMap)) {
+            
+            // Construct the exact key for the time field and the comment field
+            const timeFieldKey = `${fieldPrefix}${i}`;
+            const commentFieldKey = `${commentPrefix}${i}`;
+
+            // Get the time value, or 0 if null/undefined/empty string
+            const timeValue = parseFloat(dayData[timeFieldKey] || 0);
+
+            // ONLY create a new row if the Time > 0
+            if (timeValue > 0) {
+                const commentValue = dayData[commentFieldKey] || "";
+
+                const row = [
+                    formatDate(dayData.date), 
+                    dayData.shiftInput || "", 
+                    dayData.userOperator || "",
+                    dayData.lineSelection || "", 
+                    dayData[dieSetKey] || "",
+                    reasonLabel,    
+                    timeValue,       
+                    commentValue    // NEW DATA FIELD
+                ];
+                
+                // Format and join the row, ensuring fields with commas/quotes are handled
+                const formatted = row.map(v => `"${(v || "").toString().replace(/"/g, '""')}"`);
+                rows.push(formatted.join(','));
+            }
+          }
+        }
+      }
+    });
+    return rows.join('\n');
+  }
+  // ----------------------------------------------------------------------------------
+
+
+// --- Added helper: timeout wrapper to avoid hanging on any doc fetch ---
+function withTimeout(promise, ms, label = 'operation') {
+  let t;
+  const timeout = new Promise((_, rej) => {
+    t = setTimeout(() => rej(new Error(label + ' timed out after ' + ms + ' ms')), ms);
+  });
+  return Promise.race([promise.finally(() => clearTimeout(t)), timeout]);
+}
+
+
+// ----------------------------------------------------------------------------------
+// OPTIMIZED BLOCK (Unchanged for Speed)
+// ----------------------------------------------------------------------------------
+  document.getElementById("downloadForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    statusMessage.textContent = 'Fetching data... Please wait.';
+    statusMessage.style.color = 'blue';
+
+    const startDate = document.getElementById('startDate').value; 
+    const endDate = document.getElementById('endDate').value;   
+    const shift = document.getElementById('shiftSelection').value;
+    const line = document.getElementById('lineSelection').value;
+
+    if (!startDate || !endDate || !shift || !line) {
+      statusMessage.textContent = 'Please select a Start Date, End Date, Shift, and Line.';
+      statusMessage.style.color = 'red';
+      return;
+    }
+    if (new Date(startDate) > new Date(endDate)) {
+      statusMessage.textContent = 'Start Date cannot be after End Date.';
+      statusMessage.style.color = 'red';
+      return;
+    }
+
+    try {
+      const datesToFetch = getDatesInRange(startDate, endDate);
+      const shiftsToFetch = shift === 'All' ? ['A', 'C'] : [shift];
+      const linesToFetch = line === 'All' ? ['Komatsu', 'Jier'] : [line];
+      const allData = [];
+      const missingDocs = [];
+      const allPromises = []; 
+      let checked = 0;
+
+      // 1. Build a list of ALL document fetch promises across the entire range
+      for (const date of datesToFetch) {
+        for (const s of shiftsToFetch) {
+          for (const l of linesToFetch) {
+            const docId = `${date}_${s}_${l}`;
+            checked++;
+
+            // Create a promise for fetching the document
+           const fetchPromise = withTimeout(getDoc(doc(db, "dieSets", docId)), 8000, docId)
+              .then(docSnap => {
+                if (docSnap.exists()) {
+                  const data = docSnap.data();
+                  data.date = date; 
+                  return { success: true, data: data }; 
+                } else {
+                  missingDocs.push(docId);
+                  return { success: false }; 
+                }
+              })
+              .catch(err => {
+                console.error(`Error fetching document ${docId}:`, err);
+                missingDocs.push(docId + " (FETCH FAILED)");
+                return { success: false }; 
+              });
+            
+            allPromises.push(fetchPromise);
+          }
+        }
+      }
+      
+      // 2. Await ALL promises simultaneously to maximize concurrency
+      const results = await Promise.allSettled(allPromises);
+
+      // 3. Process the results
+      let found = 0;
+      results.forEach(result => {
+          if (result.status === 'fulfilled' && result.value.success) {
+              allData.push(result.value.data);
+              found++;
+          }
+      });
+
+
+      let msg = `Checked ${checked} documents.\nFound ${found} with data.\n`;
+      if (missingDocs.length > 0) {
+        msg += `\nMissing (${missingDocs.length} documents were not found or failed to fetch):\n- ${missingDocs.join('\n- ')}`;
+      }
+      console.log(msg);
+
+      if (allData.length === 0) {
+        statusMessage.textContent = 'No data found for the selected range and criteria.';
+        statusMessage.style.color = 'red';
+        return;
+      }
+
+      const csv = convertToCSV(allData);
+      const encoded = encodeURI("data:text/csv;charset=utf-8," + csv);
+      const link = document.createElement("a");
+      link.setAttribute("href", encoded);
+      link.setAttribute("download", `${startDate}_to_${endDate}_${shift}_${line}_downtime_report_with_comments.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      statusMessage.textContent = `✅ Download complete.\n\n${msg}`;
+      statusMessage.style.color = 'green';
+
+    } catch (err) {
+      console.error(err);
+      statusMessage.textContent = '⚠️ Fatal Error. An unexpected error occurred during the process.';
+      statusMessage.style.color = 'red';
+    }
+  });
+</script>
+</body>
+</html>
