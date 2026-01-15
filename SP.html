@@ -36,7 +36,7 @@
         .container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0px;
+            padding: 0 20px;
             width: 100%;
         }
         
@@ -145,7 +145,7 @@
             box-shadow: var(--shadow);
             transition: var(--transition);
             cursor: pointer;
-            height: 350px;
+            height: 380px; /* Slightly increased height for content */
             display: flex;
             flex-direction: column;
         }
@@ -180,17 +180,14 @@
             z-index: 1;
         }
         
-        .card-csv1 .card-header {
-            background: linear-gradient(135deg, #2196F3 0%, #0D47A1 100%);
-        }
+        /* Card Colors */
+        .card-csv1 .card-header { background: linear-gradient(135deg, #2196F3 0%, #0D47A1 100%); }
+        .card-csv2 .card-header { background: linear-gradient(135deg, #FF9800 0%, #E65100 100%); }
+        .card-pms .card-header { background: linear-gradient(135deg, #4CAF50 0%, #1B5E20 100%); }
         
-        .card-csv2 .card-header {
-            background: linear-gradient(135deg, #FF9800 0%, #E65100 100%);
-        }
-        
-        .card-pms .card-header {
-            background: linear-gradient(135deg, #4CAF50 0%, #1B5E20 100%);
-        }
+        /* New Colors for Board Cards */
+        .card-jier .card-header { background: linear-gradient(135deg, #00BCD4 0%, #00838F 100%); }
+        .card-komatsu .card-header { background: linear-gradient(135deg, #673AB7 0%, #311B92 100%); }
         
         .card-content {
             padding: 25px;
@@ -200,14 +197,15 @@
         }
         
         .card-content h3 {
-            font-size: 24px;
-            margin-bottom: 15px;
+            font-size: 20px;
+            margin-bottom: 12px;
             color: var(--primary-dark);
         }
         
         .card-content p {
             color: var(--dark);
             opacity: 0.8;
+            font-size: 14px;
             line-height: 1.5;
             margin-bottom: 20px;
             flex: 1;
@@ -264,26 +262,10 @@
         }
         
         @media (max-width: 768px) {
-            .header-content {
-                flex-direction: column;
-                gap: 15px;
-            }
-            
-            .welcome-section h2 {
-                font-size: 28px;
-            }
-            
-            .welcome-section p {
-                font-size: 16px;
-            }
-            
-            .cards-container {
-                grid-template-columns: 1fr;
-            }
-            
-            .card {
-                height: 300px;
-            }
+            .header-content { flex-direction: column; gap: 15px; }
+            .welcome-section h2 { font-size: 28px; }
+            .cards-container { grid-template-columns: 1fr; }
+            .card { height: auto; min-height: 350px; }
         }
     </style>
 </head>
@@ -303,7 +285,7 @@
                 <div class="user-info">
                     <div class="user-avatar">PM</div>
                     <div>
-                        <p></p>
+                        <p><strong>Admin</strong></p>
                         <p>Production Manager</p>
                     </div>
                 </div>
@@ -315,7 +297,7 @@
         <div class="container">
             <section class="welcome-section">
                 <h2>Welcome to Production Management System</h2>
-                <p>Streamline your production processes, monitor performance, and optimize operations with our comprehensive management tools. Select a module below to get started.</p>
+                <p>Streamline your production processes, monitor performance, and optimize operations with our comprehensive management tools.</p>
             </section>
             
             <section class="cards-container">
@@ -325,7 +307,7 @@
                     </div>
                     <div class="card-content">
                         <h3>CSV 1</h3>
-                        <p>Access and manage production data from the first CSV data source. View analytics, generate reports, and monitor key performance indicators for optimal decision-making.</p>
+                        <p>Access production data from the first CSV source. View analytics, generate reports, and monitor KPIs.</p>
                         <button class="card-button">
                             <span>Open CSV 1</span>
                             <i class="fas fa-arrow-right"></i>
@@ -339,9 +321,37 @@
                     </div>
                     <div class="card-content">
                         <h3>CSV 2</h3>
-                        <p>Manage the second CSV data source with advanced filtering options, data visualization tools, and export capabilities for comprehensive production analysis.</p>
+                        <p>Manage the second CSV source with advanced filtering and data visualization tools.</p>
                         <button class="card-button">
                             <span>Open CSV 2</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card card-jier" onclick="openModule('CJ.html')">
+                    <div class="card-header">
+                        <i class="fas fa-chalkboard"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Communication Board - Jier</h3>
+                        <p>Interactive board for Jier production line updates and real-time operational alerts.</p>
+                        <button class="card-button">
+                            <span>Open Jier Board</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card card-komatsu" onclick="openModule('Komatsu_Board.html')">
+                    <div class="card-header">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Communication Board - Komatsu</h3>
+                        <p>Centralized hub for Komatsu operations, quality logs, and shift handover notes.</p>
+                        <button class="card-button">
+                            <span>Open Komatsu Board</span>
                             <i class="fas fa-arrow-right"></i>
                         </button>
                     </div>
@@ -352,8 +362,8 @@
                         <i class="fas fa-tachometer-alt"></i>
                     </div>
                     <div class="card-content">
-                        <h3>PMS</h3>
-                        <p>Production Management System dashboard with real-time monitoring, production scheduling, quality control metrics, and inventory management features.</p>
+                        <h3>PMS Dashboard</h3>
+                        <p>Real-time monitoring, scheduling, and inventory management features.</p>
                         <button class="card-button">
                             <span>Open PMS</span>
                             <i class="fas fa-arrow-right"></i>
@@ -379,19 +389,15 @@
     
     <script>
         function openModule(url) {
-            // CRITICAL UPDATE: The alert is removed, and the redirection is enabled.
             window.location.href = url; 
         }
         
-        // Add some interactive effects
         document.addEventListener('DOMContentLoaded', function() {
             const cards = document.querySelectorAll('.card');
-            
             cards.forEach(card => {
                 card.addEventListener('mouseenter', function() {
                     this.style.transform = 'translateY(-10px)';
                 });
-                
                 card.addEventListener('mouseleave', function() {
                     this.style.transform = 'translateY(0)';
                 });
