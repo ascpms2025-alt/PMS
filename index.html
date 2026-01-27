@@ -6,20 +6,15 @@
     <title>Agri Autos | PMS Login</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* CSS is kept mostly the same, but color palette updated to use a new primary color (e.g., a strong Blue for an industrial feel) */
-        /* New Primary Color: #004d99 (Strong Blue) */
-        /* Secondary Color: #0073e6 (Lighter Blue) */
-        
         #errorMsg { color: red; text-align: center; margin-top: 10px; font-size: 14px; }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background: linear-gradient(135deg, #f8f9fc 0%, #eef2f7 100%); height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
         .container { display: flex; width: 900px; height: 550px; background: white; border-radius: 15px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15); overflow: hidden; position: relative; }
         
-        /* UPDATED: Brand Section Gradient to Industrial Blue shades */
         .brand-section { 
             flex: 1; 
-            background: linear-gradient(135deg, #004d99 0%, #0073e6 100%); /* Strong Blue to Lighter Blue */
+            background: linear-gradient(135deg, #004d99 0%, #0073e6 100%); 
             padding: 40px; 
             color: white; 
             display: flex; 
@@ -37,78 +32,27 @@
         .feature i { margin-right: 10px; font-size: 18px; }
         .tech-grid { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 30px 30px; z-index: 1; }
         
-        /* Style for the logo inside the Login Section */
-        .login-logo {
-            max-width: 120px;
-            height: auto;
-            margin-bottom: 20px;
-        }
-        
         .login-section { flex: 1; padding: 50px 40px; display: flex; flex-direction: column; justify-content: center; }
-        .login-header { 
-            text-align: center; 
-            margin-bottom: 40px; 
-            display: flex; 
-            flex-direction: column;
-            align-items: center; 
-        }
-        /* UPDATED: Header color to a dark blue/gray for contrast */
+        .login-header { text-align: center; margin-bottom: 40px; display: flex; flex-direction: column; align-items: center; }
         .login-header h2 { font-size: 28px; color: #1c2833; margin-bottom: 10px; }
         .login-header p { color: #7f8c8d; font-size: 16px; }
         .input-group { position: relative; margin-bottom: 25px; }
         
-        /* UPDATED: Input icon color to Secondary Blue */
-        .input-group i { 
-            position: absolute; 
-            left: 15px; 
-            top: 50%; 
-            transform: translateY(-50%); 
-            color: #0073e6; /* Lighter Blue for icons */
-            font-size: 18px; 
-        }
+        .input-group i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #0073e6; font-size: 18px; }
         .input-group input { width: 100%; padding: 15px 15px 15px 45px; border: 1px solid #e0e7ff; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background-color: #f8fafc; color: #2c3e50; }
+        .input-group input:focus { outline: none; border-color: #0073e6; box-shadow: 0 0 0 3px rgba(0, 115, 230, 0.2); }
         
-        /* UPDATED: Input focus/shadow color to Secondary Blue */
-        .input-group input:focus { 
-            outline: none; 
-            border-color: #0073e6; /* Lighter Blue for border */
-            box-shadow: 0 0 0 3px rgba(0, 115, 230, 0.2); /* Lighter Blue for shadow */
-        }
         .remember-forgot { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-size: 14px; }
         .remember { display: flex; align-items: center; }
         .remember input { margin-right: 8px; }
-        
-        /* UPDATED: Forgot Password link color to Secondary Blue */
-        .forgot-password { 
-            color: #0073e6; /* Lighter Blue */
-            text-decoration: none; 
-        }
+        .forgot-password { color: #0073e6; text-decoration: none; }
         .forgot-password:hover { text-decoration: underline; }
         
-        /* UPDATED: Login Button Gradient and Shadow to Industrial Blue shades */
-        .login-button { 
-            width: 100%; 
-            padding: 15px; 
-            background: linear-gradient(135deg, #004d99 0%, #0073e6 100%); /* Strong Blue to Lighter Blue */
-            border: none; 
-            border-radius: 8px; 
-            color: white; 
-            font-size: 16px; 
-            font-weight: 600; 
-            cursor: pointer; 
-            transition: all 0.3s ease; 
-            box-shadow: 0 4px 15px rgba(0, 77, 153, 0.3); /* Shadow based on primary blue */
-        }
-        .login-button:hover { 
-            transform: translateY(-2px); 
-            box-shadow: 0 6px 20px rgba(0, 77, 153, 0.4); /* Shadow based on primary blue */
-        }
-        /* UPDATED: Copyright year and company */
+        .login-button { width: 100%; padding: 15px; background: linear-gradient(135deg, #004d99 0%, #0073e6 100%); border: none; border-radius: 8px; color: white; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0, 77, 153, 0.3); }
+        .login-button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 77, 153, 0.4); }
         .copyright { position: absolute; bottom: 20px; right: 20px; color: #7f8c8d; font-size: 12px; }
     </style>
-
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
 <body>
@@ -129,8 +73,6 @@
 
         <div class="login-section">
             <div class="login-header">
-                
-                
                 <h2>Production Operations Portal</h2>
                 <p>Sign in to access your production dashboard and manage tasks</p>
             </div>
@@ -152,7 +94,6 @@
                 </div>
 
                 <button type="submit" class="login-button" id="loginButton">LOGIN TO PMS</button>
-
                 <div id="errorMsg"></div>
             </form>
         </div>
@@ -164,7 +105,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 
     <script>
-        // --- UPDATED: New Firebase Configuration ---
         const firebaseConfig = {
             apiKey: "AIzaSyBljFHAmnph_Nzj_QUrjQLx4M5g0Ggn4Q0",
             authDomain: "authentication-8fde4.firebaseapp.com",
@@ -173,7 +113,6 @@
             messagingSenderId: "987691843889",
             appId: "1:987691843889:web:6c04578d88154b031af010"
         };
-        // -------------------------------------------
 
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
@@ -182,10 +121,11 @@
         const loginButton = document.getElementById("loginButton");
         const errorMsg = document.getElementById("errorMsg");
 
-        // CRITICAL UPDATE: Custom redirects for specific users
+        // --- UPDATED REDIRECT LIST ---
         const customRedirects = {
             "uzair.ali@asc.com": "SP.html",
-            "sarfaraz.ahmed@asc.com": "SP.html"
+            "sarfaraz.ahmed@asc.com": "SP.html",
+            "mg@asc.com": "MG.html" 
         };
 
         loginForm.addEventListener("submit", async (e) => {
@@ -196,26 +136,18 @@
 
             const email = document.getElementById("email").value.trim();
             const password = document.getElementById("password").value.trim();
-            
-            // Extract username for personalized greeting
             const userName = email.split('@')[0]; 
 
             try {
                 await auth.signInWithEmailAndPassword(email, password);
                 
-                // --- PMS REDIRECT LOGIC ---
-                
-                // 1. Set the default redirect page for all other users
                 let targetUrl = "User.html"; 
                 
-                // 2. Check if the user's email is in the customRedirects map
                 if (customRedirects[email]) {
-                    targetUrl = customRedirects[email]; // Overwrite with the custom page (SP.html)
+                    targetUrl = customRedirects[email]; 
                 } 
 
-                // 3. Construct the final URL with the user parameter
                 const finalRedirectUrl = `${targetUrl}?user=${userName}`;
-                
                 window.location.href = finalRedirectUrl;
 
             } 
@@ -227,7 +159,6 @@
                     confirmButtonColor: '#004d99'
                 });
             }
-
             finally {
                 loginButton.disabled = false;
                 loginButton.textContent = "LOGIN TO PMS";
