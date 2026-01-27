@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Press Shop — Production Sheet</title>
+<style>
+
+      .red-text {
+     color: red !important;
+     }
+
+/* Custom rule added to hide the Cumulative row */
+  .hide-cummulative {
+      display: none;
+  }
+
+
+/* NEW RULE: Add this rule to hide the Standard row in LOAD + UD section */
+.hide-standard-row {
+    display: none;
+}
+
+
+/* NEW RULE: Set a fixed width for the 12 die-set columns (c3 through c15) */
+.sheet-grid .dx {
+    width: 8.333%; /* 1/12th width ensures they are equal, works with table-layout: fixed */
+}
+
+
+/* NEW RULE: Ensure the first three columns that contain the row headers and sublabels are wide enough */
+.sheet-grid .c0 { width: 0px; } /* Tiny empty column */
+.sheet-grid .c1 { width: 104px; } /* Dandoori/Production/Line Stop label column */
+.sheet-grid .c2 { width: 90px; } /* Start Time/End Time/Total Time sublabel column */
+
+
+
+
+/* Add this new rule to hide the Rejections row */
+  .hide-rejections-row {
+    display: none;
+  }
+
+      :root {
+
+--primary: #064e3b;    /* Deep Forest Green (Sidebar & Titles) */
+  --secondary: #10b981;  /* Emerald Green (Headers & Buttons) */
+  --accent: #fbbf24;     /* Keeping the Amber for contrast */
+  --light: #f0fdf4;      /* Mint Tint (Page Background) */
+  --dark: #064e3b;       /* Dark Green text */
+  --border: #bbf7d0;     /* Soft Green borders */
+  --grid: #d1fae5;       /* Excel-style grid lines */
+  --header: #ffffff;
+  --ink: #064e3b;
+
+
+      }
+
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Calibri, Arial, sans-serif;
+        background: var(--light);
+        color: var(--dark);
+      }
+      .page {
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+     
+
+
+/* Left Rail */
+.rail {
+  width: 50px;
+  background: var(--primary); /* Now Forest Green */
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo-box {
+  width: 100%;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border-bottom: 4px solid var(--secondary); /* Now Emerald Green */
+}
+
+
+      .logo-img {
+        height: 60px;
+      }
+      .rail-label {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .vertical {
+        writing-mode: vertical-rl;
+        text-orientation: upright;
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: 10px;
+        color: white;
+      }
+
+      /* Sheet */
+      .sheet {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+      }
+      .title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 18px;
+        background: white;
+        border-bottom: 2px solid var(--border);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        position: fixed;
+        width: -webkit-fill-available;
+      }
+      .title-row h1 {
+        font-size: 36px;
+        margin: 0;
+        color: var(--primary);
+      }
+      .textHeading {
+    /* width: 75%; */
+    margin: auto;
+    text-align: center;
+}
+      .controls {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    /* width: 25%; */
+    justify-content: end;
+      }
+      .controls .field {
+        display: flex;
+        flex-direction: column;
+        font-size: 12px;
+        color: var(--dark);
+        font-weight: 600;
+      }
+      .controls input,
+      .controls select {
+        padding: 6px 8px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 14px;
+        margin-top: 2px;
+      }
+
+      /* Table */
+      .table-wrapper {
+        flex: 1;
+        overflow: auto;
+        padding: 12px;
+      }
+      table.sheet-grid {
+        border-collapse: collapse;
+        min-width: 200px;
+        width: 100%;
+        background: white;
+        border: 1px solid var(--border);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        margin-top: 65px;
+       table-layout: fixed;
+      }
+      th,
+      td {
+        border: 1px solid var(--border);
+        padding: 7px 0px;
+    width: 0px;
+        text-align: center;
+        font-size: 14px;
+      }
+      th.hdr {
+        background: var(--secondary);
+        color: white;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      td.rowhdr {
+        background: var(--light);
+        font-weight: 700;
+        text-align: left;
+        padding-left: 3px;
+        color: var(--primary);
+      }
+      td.sublabel {
+        background: #f3f4f6;
+        font-size: 16px;
+        font-weight: 700;
+        color: #374151;
+      }
+      /* tr.btop td {
+      border-top: 2px solid var(--dark);
+    } */
+
+      /* Summary Panel */
+      .summary {
+        width: 280px;
+        background: white;
+        border-left: 2px solid var(--border);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 100px;
+        box-shadow: -2px 0 6px rgba(0, 0, 0, 0.05);
+      }
+      .summary h3 {
+        font-size: 22px;
+        text-align: center;
+        margin: 0 0 12px;
+        color: var(--primary);
+        border-bottom: 2px solid var(--secondary);
+        padding-bottom: 6px;
+      }
+      .pair {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .pair strong {
+        color: var(--secondary);
+      }
+
+      /* Responsive */
+      @media (max-width: 1200px) {
+        .page {
+          flex-direction: column;
+        }
+        .rail {
+          flex-direction: row;
+          width: 100%;
+          height: 80px;
+        }
+        .vertical {
+          writing-mode: horizontal-tb;
+          letter-spacing: 4px;
+        }
+        .summary {
+          width: 100%;
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+        .summary h3 {
+          width: 100%;
+        }
+      }
+      .pair {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        font-size: 14px;
+        margin: 0px 0;
+        flex-direction: column;
+        padding: 0px 0px;
+        border-bottom: 2px solid var(--grid);
+      }
+      .pair strong {
+        font-weight: 700;
+        padding: 14px 0px;
+        font-size: 30px;
+      }
+      .pair span {
+        border-bottom: 2px solid var(--grid);
+        width: -webkit-fill-available;
+        text-align: center;
+        padding: 7px;
+        margin: auto;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .pair.new {
+        flex-direction: row;
+        padding: 0px;
+      }
+      .pair.none {
+        display: none;
+      }
+      .pair.new span {
+        border: none;
+        padding: 10px;
+        text-align: left;
+      }
+      .pair.new strong {
+        color: red;
+        height: -webkit-fill-available;
+        border-left: 2px solid var(--grid);
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        width: 65px;
+        font-size: 22px;
+      }
+      strong#sumTotalBreakdownTime {
+    color: red;
+}
+      .summary {
+        width: 220px; /* whatever you’re using */
+        padding: 0px;
+        /* …your other styles… */
+        margin-top: 85px; /* <-- nudges the card down a bit */
+        border-left: 2px solid var(--grid);
+      }
+      .summary .card {
+        overflow: auto;
+      }
+      .pair:has(#sumDate),
+      .pair:has(#sumShift),
+      .pair:has(#sumLine),
+      .summary .card hr {
+        display: none;
+      }
+
+/* Hide Date, Shift, Line rows in the Daily Summary card */
+.pair:has(#sumDate),
+.pair:has(#sumShift),
+.pair:has(#sumLine),
+.summary .card hr {
+  display: none;
+}
+
+
+
+/* 4-row blank stack that lives INSIDE each dieset cell */
+.cellstack4{ display:grid; grid-template-rows:repeat(4,40px); }
+.cellstack4 .slot{
+  display:flex; align-items:center; justify-content:center;
+  border-bottom:1px solid var(--grid);
+  font-size:12px; font-weight:600;
+}
+.cellstack4 .slot:last-child{ border-bottom:none; }
+
+/* draw a little writing line so cells don't look empty */
+.cellstack4.blank .slot::after{
+  content:""; display:block; width:60%; border-top:1px solid var(--grid);
+}
+
+/* OVERRIDE: remove the centered dashes in LINE STOP cells */
+.cellstack4.blank .slot::after{
+  content:none !important;
+  border:0 !important;
+}
+
+
+/* NEW RULE: Target ONLY the data cells, not headers or sublabels */
+table.sheet-grid td:not(.rowhdr):not(.sublabel) {
+  font-weight: 900;    /* Make it as bold as possible */
+  font-size: 18px;     /* Increase size (default is 14px) */
+  color: inherit;      /* Changed from #000000 to inherit */
+}
+
+
+/* ADD THIS HERE: Force Quality, SCM, and Others to match M/C and DIE MNT style */
+[data-key^="quality"], 
+[data-key^="supply-chain"], 
+[data-key^="others"] {
+    color: red !important;
+    font-size: 13px !important; 
+    font-weight: 900 !important;
+    padding: 1px 1px !important;
+}
+
+/*incresing the bold style in front of linestop*/
+.cellstack4 .slot{
+  padding:1px 1px;
+    color: red;
+  
+
+font-weight: 900; /* Use a valid, bold weight */
+  /* OPTIONAL: Add font-size to make it look even bolder: */
+  font-size: 13px;
+
+
+
+}
+
+
+
+/* 1P–4P stack that sits on the RIGHT inside the same cell */
+.stack4{
+  display:grid;
+  grid-template-rows:repeat(4,40px);
+}
+.mnt .stack4 {
+    width: -webkit-fill-available;
+    border-left: 1px solid var(--border);
+}
+.mnt {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.stack4 .slot{
+  display:flex; align-items:center; justify-content:center;
+  border-bottom:1px solid var(--grid);
+  font-weight:700; font-size:13px;
+}
+.stack4 .slot:last-child{ border-bottom:none; }
+
+
+
+/* Make DIE MNT. and M/C MNT. labels blue like Quality, Supply Chain, Others */
+.mnt .label {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+
+/* Make 1P, 2P, 3P, 4P blue */
+.stack4 .slot {
+  color: var(--primary);
+}
+
+
+/* Actual GSPH: larger and bolder across the entire row */
+.actual-gsph-row td,
+.actual-gsph-row .rowhdr {
+  font-size: 22px;   /* change to 20px if you want bigger */
+  font-weight: 800;  /* heavier text weight */
+  line-height: 1.15; /* keeps the text vertically tidy */
+color: white !important; /* <--- This !important forces it back to white */
+}
+
+/* Part Number row: larger and bold */
+.part-number-row th {
+  font-size: 22px;   /* increase size */
+  font-weight: 800;  /* make bold */
+  line-height: 1.2;  /* keep tidy */
+}
+
+
+/* Custom rule added to hide the DANDOORI End Time row */
+.hide-dandoori-end {
+    display: none;
+}
+
+
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <aside class="rail">
+        <div class="logo-box">
+          <img class="logo-img" src="logo.png" alt="Company logo" />
+          <div class="logo-text"><span class="logo-sub"></span></div>
+        </div>
+        <div class="rail-label"><div class="vertical">KOMATSU LINE</div></div>
+      </aside>
+
+      <main class="sheet">
+        <div class="title-row">
+          <div class="textHeading">
+            <h1>PRODUCTION MONITORING SYSTEM</h1>
+          </div>
+          <div class="controls" id="top-controls">
+            <div class="field">
+              <label for="datePicker"></label>
+              <input type="date" id="datePicker" />
+            </div>
+            <div class="field">
+              <label for="shiftSelect"></label>
+              <select id="shiftSelect">
+                <option value="A">A</option>
+                <option value="C">C</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lineSelect"></label>
+              <select id="lineSelect">
+                <option value="Jier">Jier</option>
+                <option value="Komatsu">Komatsu</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <table class="sheet-grid">
+          <colgroup>
+            <col class="c0" />
+            <col class="c1" />
+            <col class="c2" />
+            <col class="dx" />
+            <col class="dx" />
+            <col class="dx" />
+            <col class="dx" />
+            <col class="dx" />
+            <col class="dx" />
+            <col class="dx" />
+            <col class="dx" />
+            <col class="dx" />
+            <col class="dx" />
+            <col class="dx" />
+            <col class="dx" />
+          </colgroup>
+          <tr class="part-number-row">
+            <th class="hdr"></th>
+            <th class="hdr" colspan="2">Die Number</th>
+            <th class="hdr" data-key="dieset-1">Die-1</th>
+            <th class="hdr" data-key="dieset-2">Die-2</th>
+            <th class="hdr" data-key="dieset-3">Die-3</th>
+            <th class="hdr" data-key="dieset-4">Die-4</th>
+            <th class="hdr" data-key="dieset-5">Die-5</th>
+            <th class="hdr" data-key="dieset-6">Die-6</th>
+            <th class="hdr" data-key="dieset-7">Die-7</th>
+            <th class="hdr" data-key="dieset-8">Die-8</th>
+            <th class="hdr" data-key="dieset-9">Die-9</th>
+            <th class="hdr" data-key="dieset-10">Die-10</th>
+            <th class="hdr" data-key="dieset-11">Die-11</th>
+            <th class="hdr" data-key="dieset-12">Die-12</th>
+          </tr>
+
+          <tr class="btop">
+            <td></td>
+
+            <td class="rowhdr" rowspan="3">DANDOORI</td>
+
+            <td class="sublabel">Start Time</td>
+            <td data-key="dandoori-start-1"></td>
+            <td data-key="dandoori-start-2"></td>
+            <td data-key="dandoori-start-3"></td>
+            <td data-key="dandoori-start-4"></td>
+            <td data-key="dandoori-start-5"></td>
+            <td data-key="dandoori-start-6"></td>
+            <td data-key="dandoori-start-7"></td>
+            <td data-key="dandoori-start-8"></td>
+            <td data-key="dandoori-start-9"></td>
+            <td data-key="dandoori-start-10"></td>
+            <td data-key="dandoori-start-11"></td>
+            <td data-key="dandoori-start-12"></td>
+          </tr>
+          <tr>
+
+<tr class="hide-dandoori-end">
+            <td></td>
+
+            <td class="sublabel">End Time</td>
+            <td data-key="dandoori-end-1"></td>
+            <td data-key="dandoori-end-2"></td>
+            <td data-key="dandoori-end-3"></td>
+            <td data-key="dandoori-end-4"></td>
+            <td data-key="dandoori-end-5"></td>
+            <td data-key="dandoori-end-6"></td>
+            <td data-key="dandoori-end-7"></td>
+            <td data-key="dandoori-end-8"></td>
+            <td data-key="dandoori-end-9"></td>
+            <td data-key="dandoori-end-10"></td>
+            <td data-key="dandoori-end-11"></td>
+            <td data-key="dandoori-end-12"></td>
+          </tr>
+          <tr>
+            <td></td>
+
+            <td class="sublabel">Total Time</td>
+
+            <td data-key="dandoori-total-1"></td>
+            <td data-key="dandoori-total-2"></td>
+            <td data-key="dandoori-total-3"></td>
+            <td data-key="dandoori-total-4"></td>
+            <td data-key="dandoori-total-5"></td>
+            <td data-key="dandoori-total-6"></td>
+            <td data-key="dandoori-total-7"></td>
+            <td data-key="dandoori-total-8"></td>
+            <td data-key="dandoori-total-9"></td>
+            <td data-key="dandoori-total-10"></td>
+            <td data-key="dandoori-total-11"></td>
+            <td data-key="dandoori-total-12"></td>
+          </tr>
+
+          <tr class="btop">
+            <td></td>
+            <td class="rowhdr" rowspan="3">PRODUCTION</td>
+            <td class="sublabel">Start Time</td>
+
+            <td data-key="production-start-1"></td>
+            <td data-key="production-start-2"></td>
+            <td data-key="production-start-3"></td>
+            <td data-key="production-start-4"></td>
+            <td data-key="production-start-5"></td>
+            <td data-key="production-start-6"></td>
+            <td data-key="production-start-7"></td>
+            <td data-key="production-start-8"></td>
+            <td data-key="production-start-9"></td>
+            <td data-key="production-start-10"></td>
+            <td data-key="production-start-11"></td>
+            <td data-key="production-start-12"></td>
+          </tr>
+          <tr>
+            <td></td>
+            <td class="sublabel">End Time</td>
+
+            <td data-key="production-end-1"></td>
+            <td data-key="production-end-2"></td>
+            <td data-key="production-end-3"></td>
+            <td data-key="production-end-4"></td>
+            <td data-key="production-end-5"></td>
+            <td data-key="production-end-6"></td>
+            <td data-key="production-end-7"></td>
+            <td data-key="production-end-8"></td>
+            <td data-key="production-end-9"></td>
+            <td data-key="production-end-10"></td>
+            <td data-key="production-end-11"></td>
+            <td data-key="production-end-12"></td>
+          </tr>
+          <tr>
+            <td></td>
+            <td class="sublabel">Total Time</td>
+
+            <td data-key="production-total-1"></td>
+            <td data-key="production-total-2"></td>
+            <td data-key="production-total-3"></td>
+            <td data-key="production-total-4"></td>
+            <td data-key="production-total-5"></td>
+            <td data-key="production-total-6"></td>
+            <td data-key="production-total-7"></td>
+            <td data-key="production-total-8"></td>
+            <td data-key="production-total-9"></td>
+            <td data-key="production-total-10"></td>
+            <td data-key="production-total-11"></td>
+            <td data-key="production-total-12"></td>
+          </tr>
+
+
+          <tr class="btop">
+            <td></td>
+            <td class="rowhdr" colspan="1">LOAD + UD</td> 
+            <td class="sublabel">Actual</td>
+            <td data-key="Actual-1"></td>
+            <td data-key="Actual-2"></td>
+            <td data-key="Actual-3"></td>
+            <td data-key="Actual-4"></td>
+            <td data-key="Actual-5"></td>
+            <td data-key="Actual-6"></td>
+            <td data-key="Actual-7"></td>
+            <td data-key="Actual-8"></td>
+            <td data-key="Actual-9"></td>
+            <td data-key="Actual-10"></td>
+            <td data-key="Actual-11"></td>
+            <td data-key="Actual-12"></td>
+          </tr>
+
+          <tr class="btop hide-rejections-row">
+            <td></td>
+            <td class="rowhdr" rowspan="1" colspan="2">REJECTIONS</td>
+            <td data-key="rejections1"></td>
+            <td data-key="rejections2"></td>
+            <td data-key="rejections3"></td>
+            <td data-key="rejections4"></td>
+            <td data-key="rejections5"></td>
+            <td data-key="rejections6"></td>
+            <td data-key="rejections7"></td>
+            <td data-key="rejections8"></td>
+            <td data-key="rejections9"></td>
+            <td data-key="rejections10"></td>
+            <td data-key="rejections11"></td>
+            <td data-key="rejections12"></td>
+          </tr>
+
+          <tr class="btop">
+            <td></td>
+            <td class="rowhdr" rowspan="1" colspan="2">TOTAL STROKES</td>
+            <td data-key="Total Strokes-1"></td>
+            <td data-key="Total Strokes-2"></td>
+            <td data-key="Total Strokes-3"></td>
+            <td data-key="Total Strokes-4"></td>
+            <td data-key="Total Strokes-5"></td>
+            <td data-key="Total Strokes-6"></td>
+            <td data-key="Total Strokes-7"></td>
+            <td data-key="Total Strokes-8"></td>
+            <td data-key="Total Strokes-9"></td>
+            <td data-key="Total Strokes-10"></td>
+            <td data-key="Total Strokes-11"></td>
+            <td data-key="Total Strokes-12"></td>
+          </tr>
+          <tr class="btop hide-cummulative">
+            <td></td>
+            <td class="rowhdr" rowspan="1" colspan="2">CUMMULATIVE</td>
+            <td data-key="Cummulative-1"></td>
+            <td data-key="Cummulative-2"></td>
+            <td data-key="Cummulative-3"></td>
+            <td data-key="Cummulative-4"></td>
+            <td data-key="Cummulative-5"></td>
+            <td data-key="Cummulative-6"></td>
+            <td data-key="Cummulative-7"></td>
+            <td data-key="Cummulative-8"></td>
+            <td data-key="Cummulative-9"></td>
+            <td data-key="Cummulative-10"></td>
+            <td data-key="Cummulative-11"></td>
+            <td data-key="Cummulative-12"></td>
+          </tr>
+          <tr class="btop actual-gsph-row" style="background: var(--secondary); color: white;">
+
+            <td></td>
+            <td class="rowhdr" rowspan="1" colspan="2" style="
+    background: var(--secondary);
+    color: white;
+">Actual GSPH</td>
+            <td data-key="gsph1"></td>
+            <td data-key="gsph2"></td>
+            <td data-key="gsph3"></td>
+            <td data-key="gsph4"></td>
+            <td data-key="gsph5"></td>
+            <td data-key="gsph6"></td>
+            <td data-key="gsph7"></td>
+            <td data-key="gsph8"></td>
+            <td data-key="gsph9"></td>
+            <td data-key="gsph10"></td>
+            <td data-key="gsph11"></td>
+            <td data-key="gsph12"></td>
+          </tr>
+          <tr class="btop" id="linestop-mc-row">
+            <td></td>
+            <td class="rowhdr" rowspan="5">
+              <span class="vlabel">LINE STOP</span>
+            </td>
+
+            <td class="sublabel">
+              <div class="mnt">
+                <div class="label">M/C MNT.</div>
+                <div class="stack4">
+                  <div class="slot">1P</div>
+                  <div class="slot">2P</div>
+                  <div class="slot">3P</div>
+                  <div class="slot">4P</div>
+                </div>
+              </div>
+            </td>
+            </tr>
+
+          <tr id="linestop-die-row">
+            <td></td>
+            <td class="sublabel">
+              <div class="mnt">
+                <div class="label">DIE MNT.</div>
+                <div class="stack4">
+                  <div class="slot">1P</div>
+                  <div class="slot">2P</div>
+                  <div class="slot">3P</div>
+                  <div class="slot">4P</div>
+                </div>
+              </div>
+            </td>
+            </tr>
+          <tr class="btop">
+            <td data-key="quality0"></td>
+            <td class="rowhdr" rowspan="1" colspan="1">Quality</td>
+            <td data-key="quality1"></td>
+            <td data-key="quality2"></td>
+            <td data-key="quality3"></td>
+            <td data-key="quality4"></td>
+            <td data-key="quality5"></td>
+            <td data-key="quality6"></td>
+            <td data-key="quality7"></td>
+            <td data-key="quality8"></td>
+            <td data-key="quality9"></td>
+            <td data-key="quality10"></td>
+            <td data-key="quality11"></td>
+            <td data-key="quality12"></td>
+            
+          </tr>
+          <tr class="btop">
+            <td data-key="supply-chain13"></td>
+            <td class="rowhdr" rowspan="1" colspan="1">SCM</td>
+            <td data-key="supply-chain1"></td>
+            <td data-key="supply-chain2"></td>
+            <td data-key="supply-chain3"></td>
+            <td data-key="supply-chain4"></td>
+            <td data-key="supply-chain5"></td>
+            <td data-key="supply-chain6"></td>
+            <td data-key="supply-chain7"></td>
+            <td data-key="supply-chain8"></td>
+            <td data-key="supply-chain9"></td>
+            <td data-key="supply-chain10"></td>
+            <td data-key="supply-chain11"></td>
+            <td data-key="supply-chain12"></td>
+           
+          </tr>
+          <tr class="btop">
+            <td data-key="others0"></td>
+            <td class="rowhdr" rowspan="1" colspan="1">Others</td>
+            <td data-key="others1"></td>
+            <td data-key="others2"></td>
+            <td data-key="others3"></td>
+            <td data-key="others4"></td>
+            <td data-key="others5"></td>
+            <td data-key="others6"></td>
+            <td data-key="others7"></td>
+            <td data-key="others8"></td>
+            <td data-key="others9"></td>
+            <td data-key="others10"></td>
+            <td data-key="others11"></td>
+            <td data-key="others12"></td>
+          </tr>
+          <tr class="btop">
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+        </table>
+      </main>
+
+      <aside class="summary">
+        <div class="card">
+          <h3>SHIFT SUMMARY</h3>
+          <div class="pair">
+            <span>Date</span><strong id="sumDate">—</strong>
+          </div>
+          <div class="pair">
+            <span>Shift</span><strong id="sumShift">—</strong>
+          </div>
+          <div class="pair">
+            <span>Line</span><strong id="sumLine">—</strong>
+          </div>
+          <hr />
+
+          <div class="pair">
+            <span>Diesets with data</span><strong id="sumDiesets">0</strong>
+          </div>
+
+          <div class="pair">
+            <span>Total (H:MM)</span><strong id="sumTotalHM">0:00</strong>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      function buildLineStopCells() {
+        const mcRow = document.getElementById("linestop-mc-row");
+        const dieRow = document.getElementById("linestop-die-row");
+
+        for (let i = 1; i <= 12; i++) {
+          // M/C MNT. dieset cell
+          const mcTd = document.createElement("td");
+          mcTd.innerHTML = `
+      <div class="cellstack4 blank">
+        <div class="slot" data-key="mc-1p-${i}"></div>
+        <div class="slot" data-key="mc-2p-${i}"></div>
+        <div class="slot" data-key="mc-3p-${i}"></div>
+        <div class="slot" data-key="mc-4p-${i}"></div>
+      </div>`;
+          mcRow.appendChild(mcTd);
+
+          // DIE MNT. dieset cell
+          const dieTd = document.createElement("td");
+          dieTd.innerHTML = `
+      <div class="cellstack4 blank">
+        <div class="slot" data-key="die-1p-${i}"></div>
+        <div class="slot" data-key="die-2p-${i}"></div>
+        <div class="slot" data-key="die-3p-${i}"></div>
+        <div class="slot" data-key="die-4p-${i}"></div>
+      </div>`;
+          dieRow.appendChild(dieTd);
+        }
+      }
+      document.addEventListener("DOMContentLoaded", buildLineStopCells);
+    </script>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <script>
+      /* -----------------------
+       Header label updater
+    ----------------------- */
+      function setDiesetHeaders(labels) {
+        for (let i = 0; i < 12; i++) {
+          const th = document.querySelector(`[data-key="dieset-${i + 1}"]`);
+          if (th) th.textContent = labels[i] || `Dieset ${i + 1}`;
+        }
+      }
+
+      ///////////////// new functions ///////////////
+
+      /* -----------------------
+       Firebase init (v8 style)
+    ----------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyAKZNk3Q-ZvhvZHr5kVtgTwTxLmHqWgwcA",
+        authDomain: "pms--agri.firebaseapp.com",
+        projectId: "pms--agri",
+        storageBucket: "pms--agri.firebasestorage.app",
+        messagingSenderId: "769045619941",
+        appId: "1:769045619941:web:c8571e25478f75c168e00c",
+      };
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+
+      /* -----------------------
+       Helpers
+    ----------------------- */
+
+      const pad = (n) => String(n).padStart(2, "0");
+      const todayISO = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
+          d.getDate()
+        )}`;
+      };
+
+      /////////////////// helping functions ////////////
+
+      // DIE MNT — 4P: combine minutes + comment
+      function die4pFormatPair(val, comment) {
+        const raw = val == null ? "" : String(val).trim();
+        const note = comment == null ? "" : String(comment).trim();
+
+        // accept inline "12 - note"
+        let mins = "",
+          inline = "";
+        const m = raw.match(/^\s*(\d+)\s*(?:[-–—|:]\s*(.+))?$/);
+        if (m) {
+          mins = m[1];
+          inline = (m[2] || "").trim();
+        } else if (raw) {
+          inline = raw; // no leading number → treat as text
+        }
+
+        const finalNote = note || inline; // external comment wins
+        if (mins && finalNote) return `${mins} — ${finalNote}`;
+        if (mins) return mins;
+        return finalNote;
+      }
+
+      function ensureOTHoursRow() {
+        if (document.getElementById("sumOTHours")) return;
+        const absenteeismRow =
+          document.getElementById("sumAbsenteeism")?.parentElement;
+        if (!absenteeismRow) return;
+        const pair = document.createElement("div");
+        pair.className = "pair none";
+        pair.innerHTML =
+          '<span>O/T hours</span><strong id="sumOTHours">0</strong>';
+        absenteeismRow.insertAdjacentElement("afterend", pair);
+      }
+
+      function ensureAbsenteeismRow() {
+        if (document.getElementById("sumAbsenteeism")) return;
+        const absentRow = document.getElementById("sumAbsent")?.parentElement;
+        if (!absentRow) return;
+        const pair = document.createElement("div");
+        pair.className = "pair none";
+        pair.innerHTML =
+          '<span>Absenteeism</span><strong id="sumAbsenteeism">0</strong>';
+        absentRow.insertAdjacentElement("afterend", pair);
+      }
+
+      function ensureAbsentRow() {
+        if (document.getElementById("sumAbsent")) return;
+        const presentRow = document.getElementById("sumPresent")?.parentElement;
+        if (!presentRow) return;
+        const pair = document.createElement("div");
+        pair.className = "pair none";
+        pair.innerHTML = '<span>Absent</span><strong id="sumAbsent">0</strong>';
+        presentRow.insertAdjacentElement("afterend", pair);
+      }
+
+      function ensureTotalBreakdownTimeRow() {
+        if (document.getElementById("sumTotalBreakdownTime")) return;
+        const materialTimeTotalRow =
+          document.getElementById("sumTotalRej")?.parentElement;
+        if (!materialTimeTotalRow) return;
+        const pair = document.createElement("div");
+        pair.className = "pair";
+        pair.innerHTML =
+          '<span>TOTAL LOSS TIME</span><strong id="sumTotalBreakdownTime">0</strong>';
+        materialTimeTotalRow.insertAdjacentElement("afterend", pair);
+      }
+
+      function ensureMaterialTimeTotalRow() {
+        if (document.getElementById("sumMaterialTimeTotal")) return;
+        const totalQCTimeRow =
+          document.getElementById("sumTotalQCTime")?.parentElement;
+        if (!totalQCTimeRow) return;
+        const pair = document.createElement("div");
+        pair.className = "pair new";
+        pair.innerHTML =
+          '<span>SUPPLY CHAIN</span><strong id="sumMaterialTimeTotal">0</strong>';
+        totalQCTimeRow.insertAdjacentElement("afterend", pair);
+      }
+
+      function ensurOthersRow() {
+        if (document.getElementById("sumOthers")) return;
+        const totalQCTimeRow = document.getElementById(
+          "sumMaterialTimeTotal"
+        )?.parentElement;
+        if (!totalQCTimeRow) return;
+        const pair = document.createElement("div");
+        pair.className = "pair new";
+        pair.innerHTML = '<span>OTHERS</span><strong id="sumOthers">0</strong>';
+        totalQCTimeRow.insertAdjacentElement("afterend", pair);
+      }
+
+      function ensurePresentRow() {
+        if (document.getElementById("sumPresent")) return;
+        const tbtRow = document.getElementById(
+          "sumTotalBreakdownTime"
+        )?.parentElement;
+        if (!tbtRow) return;
+        const pair = document.createElement("div");
+        pair.className = "pair none";
+        pair.innerHTML =
+          '<span>Present</span><strong id="sumPresent">0</strong>';
+        tbtRow.insertAdjacentElement("afterend", pair);
+      }
+
+      function ensureTotalQCTimeRow() {
+        if (document.getElementById("sumTotalQCTime")) return;
+        const totalDieMntRow =
+          document.getElementById("sumTotalDieMnt")?.parentElement;
+        if (!totalDieMntRow) return;
+        const pair = document.createElement("div");
+        pair.className = "pair new";
+        pair.innerHTML =
+          '<span>QUALITY</span><strong id="sumTotalQCTime">0</strong>';
+        totalDieMntRow.insertAdjacentElement("afterend", pair);
+      }
+
+      //// new function /////
+
+      function ensureTotalMCMntRow() {
+        if (document.getElementById("sumTotalMCMnt")) return;
+        const avgUDRow = document.getElementById("sumAvgUD")?.parentElement;
+        if (!avgUDRow) return;
+        const pair = document.createElement("div");
+        pair.className = "pair new";
+        pair.innerHTML =
+          '<span>PLANT MAINT.</span><strong id="sumTotalMCMnt">0</strong>';
+        avgUDRow.insertAdjacentElement("afterend", pair);
+      }
+
+      function ensureTotalDieMntRow() {
+        if (document.getElementById("sumTotalDieMnt")) return;
+        const totalMCMntRow =
+          document.getElementById("sumTotalMCMnt")?.parentElement;
+        if (!totalMCMntRow) return;
+        const pair = document.createElement("div");
+        pair.className = "pair new";
+        pair.innerHTML =
+          '<span>DIE MAINT.</span><strong id="sumTotalDieMnt">0</strong>';
+        totalMCMntRow.insertAdjacentElement("afterend", pair);
+      }
+
+      // DIE MNT — 3P: combine minutes + comment
+      function die3pFormatPair(val, comment) {
+        const raw = val == null ? "" : String(val).trim();
+        const note = comment == null ? "" : String(comment).trim();
+
+        // accept inline "12 - note"
+        let mins = "",
+          inline = "";
+        const m = raw.match(/^\s*(\d+)\s*(?:[-–—|:]\s*(.+))?$/);
+        if (m) {
+          mins = m[1];
+          inline = (m[2] || "").trim();
+        } else if (raw) {
+          inline = raw; // no leading number → treat whole as text
+        }
+
+        const finalNote = note || inline; // external comment wins
+        if (mins && finalNote) return `${mins} — ${finalNote}`;
+        if (mins) return mins;
+        return finalNote;
+      }
+
+      function setSummaryMetric(id, src, fields, label) {
+        let val = 0;
+        for (const f of fields) {
+          if (src && src[f] != null && src[f] !== "") {
+            val = src[f];
+            break;
+          }
+        }
+        const strong = document.getElementById(id);
+        if (!strong) return;
+
+        if (label) {
+          const span = strong.previousElementSibling;
+          if (span && span.tagName === "SPAN") span.textContent = label;
+        }
+        strong.textContent = String(val ?? 0);
+      }
+
+      // DAILY SUMMARY — set a metric and (optionally) relabel its caption
+      function setSummaryMetric(id, src, fields, label) {
+        let val = 0;
+        for (const f of fields) {
+          if (src && src[f] != null && src[f] !== "") {
+            val = src[f];
+            break;
+          }
+        }
+        const strong = document.getElementById(id);
+        if (!strong) return;
+
+        if (label) {
+          const span = strong.previousElementSibling;
+          if (span && span.tagName === "SPAN") span.textContent = label; // e.g., "Avg GSPH"
+        }
+        strong.textContent = String(val ?? 0);
+      }
+
+      function ensureTotalRejectionsRow() {
+        if (document.getElementById("sumTotalRej")) return; // already there
+
+        const avgRow = document.getElementById("sumTotalHM")?.parentElement; // Avg GSPH pair
+        const card = document.querySelector(".summary .card");
+        if (!avgRow || !card) return;
+
+        const pair = document.createElement("div");
+        pair.className = "pair none";
+        pair.innerHTML =
+          '<span>Total Rejections</span><strong id="sumTotalRej">0</strong>';
+
+        avgRow.insertAdjacentElement("afterend", pair);
+      }
+
+      // Make sure a "Total U/D" row exists (right under Total Rejections if present,
+      // otherwise right under Avg GSPH)
+      function ensureTotalUDRow() {
+        if (document.getElementById("sumTotalUD")) return; // already added
+
+        const rejRow = document.getElementById("sumTotalRej")?.parentElement;
+        const avgRow = document.getElementById("sumTotalHM")?.parentElement;
+        const anchor = rejRow || avgRow;
+        if (!anchor) return;
+
+        const pair = document.createElement("div");
+        pair.className = "pair none";
+        pair.innerHTML =
+          '<span>Total U/D</span><strong id="sumTotalUD">0</strong>';
+
+        anchor.insertAdjacentElement("afterend", pair);
+      }
+
+      // Ensure an "Avg U/D" row exists (below Total U/D if present, else below Avg GSPH)
+      function ensureAvgUDRow() {
+        if (document.getElementById("sumAvgUD")) return; // already exists
+
+        const udRow = document.getElementById("sumTotalUD")?.parentElement;
+        const avgRow = document.getElementById("sumTotalHM")?.parentElement; // fallback anchor
+        const anchor = udRow || avgRow;
+        if (!anchor) return;
+
+        const pair = document.createElement("div");
+        pair.className = "pair none";
+        pair.innerHTML = '<span>Avg U/D</span><strong id="sumAvgUD">0</strong>';
+
+        anchor.insertAdjacentElement("afterend", pair);
+      }
+
+      function setSummaryMetric(id, src, fields, label) {
+        let val = 0;
+        for (const f of fields) {
+          if (src && src[f] != null && src[f] !== "") {
+            val = src[f];
+            break;
+          }
+        }
+        const strong = document.getElementById(id);
+        if (!strong) return;
+
+        if (label) {
+          const span = strong.previousElementSibling;
+          if (span && span.tagName === "SPAN") span.textContent = label; // e.g., "Load Time"
+        }
+        strong.textContent = String(val ?? 0);
+      }
+
+
+
+
+
+
+
+      // DIE MNT — 1P: combine minutes + comment into one display string
+      function die1pFormatPair(val, comment) {
+        const raw = val == null ? "" : String(val).trim();
+        const note = comment == null ? "" : String(comment).trim();
+
+        // accept "12 - note" inline too
+        let mins = "",
+          inline = "";
+        const m = raw.match(/^\s*(\d+)\s*(?:[-–—|:]\s*(.+))?$/);
+        if (m) {
+          mins = m[1];
+          inline = (m[2] || "").trim();
+        } else if (raw) {
+          inline = raw; // no leading number → treat whole as text
+        }
+
+        const finalNote = note || inline; // external comment wins
+        if (mins && finalNote) return `${mins} — ${finalNote}`;
+        if (mins) return mins;
+        return finalNote;
+      }
+
+      function die2pFormatPair(val, comment) {
+        const raw = val == null ? "" : String(val).trim();
+        const note = comment == null ? "" : String(comment).trim();
+
+        // accept inline "12 - note"
+        let mins = "",
+          inline = "";
+        const m = raw.match(/^\s*(\d+)\s*(?:[-–—|:]\s*(.+))?$/);
+        if (m) {
+          mins = m[1];
+          inline = (m[2] || "").trim();
+        } else if (raw) {
+          inline = raw; // no leading number → treat as text
+        }
+
+        const finalNote = note || inline; // external comment wins
+        if (mins && finalNote) return `${mins} — ${finalNote}`;
+        if (mins) return mins;
+        return finalNote;
+      }
+
+      // M/C MNT — 4P: combine minutes + comment
+      function mc4pFormatPair(val, comment) {
+        const raw = val == null ? "" : String(val).trim();
+        const note = comment == null ? "" : String(comment).trim();
+
+        let mins = "",
+          inline = "";
+        const m = raw.match(/^\s*(\d+)\s*(?:[-–—|:]\s*(.+))?$/); // accepts "12 - note"
+        if (m) {
+          mins = m[1];
+          inline = (m[2] || "").trim();
+        } else if (raw) {
+          inline = raw; // no leading number → treat whole raw as text
+        }
+
+        const finalNote = note || inline; // external comment wins
+        if (mins && finalNote) return `${mins} — ${finalNote}`;
+        if (mins) return mins;
+        return finalNote;
+      }
+
+      function die1pFormatPair(val, comment) {
+        const raw = val == null ? "" : String(val).trim();
+        const note = comment == null ? "" : String(comment).trim();
+        let mins = "",
+          inline = "";
+        const m = raw.match(/^\s*(\d+)\s*(?:[-–—|:]\s*(.+))?$/);
+        if (m) {
+          mins = m[1];
+          inline = (m[2] || "").trim();
+        } else if (raw) {
+          inline = raw;
+        }
+        const finalNote = note || inline;
+        if (mins && finalNote) return `${mins} — ${finalNote}`;
+        if (mins) return mins;
+        return finalNote;
+      }
+
+
+//////////////////  quality comments merger //////
+
+
+// QUALITY: combine qc value + comment → "value — comment"
+function qcFormatPair(val, comment) {
+  const raw = val == null ? "" : String(val).trim();
+  const note = comment == null ? "" : String(comment).trim();
+
+  if (raw && note) return `${raw} — ${note}`;
+  if (raw) return raw;
+  if (note) return note;
+  return "";
+}
+
+//////////////// scm comments merger //////////
+
+
+
+// SUPPLY CHAIN: combine material + comment → "value — comment"
+function supplyChainFormatPair(val, comment) {
+  const raw = val == null ? "" : String(val).trim();
+  const note = comment == null ? "" : String(comment).trim();
+
+  if (raw && note) return `${raw} — ${note}`;
+  if (raw) return raw;
+  if (note) return note;
+  return "";
+}
+
+
+
+//////////////// others comments merger //////////
+
+
+
+// OTHERS: combine others + comment → "value — comment"
+function othersFormatPair(val, comment) {
+  const raw = val == null ? "" : String(val).trim();
+  const note = comment == null ? "" : String(comment).trim();
+
+  if (raw && note) return `${raw} — ${note}`;
+  if (raw) return raw;
+  if (note) return note;
+  return "";
+}
+
+
+
+
+      // M/C MNT — 3P: combine minutes + comment
+      function mc3pFormatPair(val, comment) {
+        const raw = val == null ? "" : String(val).trim();
+        const note = comment == null ? "" : String(comment).trim();
+
+        let mins = "",
+          inline = "";
+        const m = raw.match(/^\s*(\d+)\s*(?:[-–—|:]\s*(.+))?$/); // accepts "12 - note"
+        if (m) {
+          mins = m[1];
+          inline = (m[2] || "").trim();
+        } else if (raw) {
+          inline = raw; // no leading number → treat whole raw as text
+        }
+
+        const finalNote = note || inline; // external comment wins
+        if (mins && finalNote) return `${mins} — ${finalNote}`;
+        if (mins) return mins;
+        return finalNote;
+      }
+
+      // M/C MNT — 2P: combine minutes + comment to one display string
+      function mc2pFormatPair(val, comment) {
+        const raw = val == null ? "" : String(val).trim();
+        const note = comment == null ? "" : String(comment).trim();
+
+        // pull leading minutes; also accept inline "12 - note"
+        let mins = "",
+          inline = "";
+        const m = raw.match(/^\s*(\d+)\s*(?:[-–—|:]\s*(.+))?$/);
+        if (m) {
+          mins = m[1];
+          inline = (m[2] || "").trim();
+        } else if (raw) {
+          inline = raw; // no leading number → treat whole raw as text
+        }
+
+        const finalNote = note || inline; // external comment wins
+        if (mins && finalNote) return `${mins} — ${finalNote}`;
+        if (mins) return mins;
+        return finalNote;
+      }
+
+      // Combine minutes (number or "12 - note") with a separate comment field
+      function mc1pFormatPair(val, comment) {
+        // normalize inputs
+        const raw = val == null ? "" : String(val).trim();
+        const note = comment == null ? "" : String(comment).trim();
+
+        // extract leading minutes if present; also catch inline note if no external comment
+        let mins = "",
+          inline = "";
+        const m = raw.match(/^\s*(\d+)\s*(?:[-–—|:]\s*(.+))?$/); // "12 - belt"
+        if (m) {
+          mins = m[1];
+          inline = (m[2] || "").trim();
+        } else if (raw) {
+          // no leading number → treat whole as text if no comment
+          inline = raw;
+        }
+
+        // precedence: external comment wins over inline note
+        const finalNote = note || inline;
+
+        if (mins && finalNote) return `${mins} — ${finalNote}`;
+        if (mins) return mins;
+        return finalNote; // shows text-only if no minutes
+      }
+
+      // Normalize a rejection count -> plain integer string ("" if empty/invalid)
+      function rejInt(v) {
+        if (v === undefined || v === null) return "";
+        const s = String(v).replace(/,/g, "").trim(); // drop commas/spaces
+        if (!s) return "";
+        const n = parseInt(s, 10);
+        return Number.isNaN(n) ? "" : String(n);
+      }
+
+
+
+// Clean/format a GSPH value: strip .00 if whole number
+function gsphFormat(v) {
+  if (v === undefined || v === null || v === "") return "";
+  const n = Number(String(v).replace(/,/g, "").trim());
+  if (Number.isNaN(n)) return String(v).trim(); // leave as-is if not numeric
+  return Number.isInteger(n) ? n.toString() : n.toFixed(2);
+}
+
+
+
+
+
+      // Normalize cumulative value -> plain integer string ("" if empty/invalid)
+      function cumInt(v) {
+        if (v === undefined || v === null) return "";
+        const s = String(v).replace(/,/g, "").trim();
+        const n = parseInt(s, 10);
+        return Number.isNaN(n) ? "" : String(n);
+      }
+
+      // Normalize a strokes value -> plain integer string ("" if empty/invalid)
+      function strokeInt(v) {
+        if (v === undefined || v === null) return "";
+        const s = String(v).replace(/,/g, "").trim();
+        if (!s) return "";
+        const n = parseInt(s, 10);
+        return Number.isNaN(n) ? "" : String(n);
+      }
+
+      // Parse minutes from number or "H:MM" -> minutes string
+      function actualMinutes(v) {
+        if (v === undefined || v === null || v === "") return "";
+        if (typeof v === "string" && v.includes(":")) {
+          const [h, m = "0"] = v.split(":");
+          const mins = (parseInt(h, 10) || 0) * 60 + (parseInt(m, 10) || 0);
+          return String(mins);
+        }
+        const mins = parseInt(String(v).replace(/[^\d-]/g, ""), 10);
+        return Number.isNaN(mins) ? "" : String(mins);
+      }
+
+      // Return minutes as a clean string (accepts number, "H:MM", or "")
+      function stdMinutes(v) {
+        if (v === undefined || v === null || v === "") return "";
+        if (typeof v === "string" && v.includes(":")) {
+          const [h, m = "0"] = v.split(":");
+          const mins = (parseInt(h, 10) || 0) * 60 + (parseInt(m, 10) || 0);
+          return String(mins);
+        }
+        const mins = parseInt(v, 10);
+        return Number.isNaN(mins) ? "" : String(mins);
+      }
+
+      // minutes ONLY for totals (handles "H:MM" or raw minutes)
+      function formatDuration(v) {
+        if (v === undefined || v === null || v === "") return "";
+        // If value like "H:MM", convert to total minutes
+        if (typeof v === "string" && v.includes(":")) {
+          const parts = v.split(":");
+          const h = parseInt(parts[0], 10) || 0;
+          const m = parseInt(parts[1], 10) || 0;
+          return String(h * 60 + m);
+        }
+        // Otherwise assume minutes as number/string
+        const mins = parseInt(v, 10);
+        if (Number.isNaN(mins)) return String(v);
+        return String(mins);
+      }
+
+      // minutes only for any input (number minutes OR "H:MM" string)
+      function formatDuration(v) {
+        if (v === undefined || v === null || v === "") return "";
+
+        // If value like "H:MM", convert to total minutes
+        if (typeof v === "string" && v.includes(":")) {
+          const [h, m = "0"] = v.split(":");
+          const mins = (parseInt(h, 10) || 0) * 60 + (parseInt(m, 10) || 0);
+          return String(mins);
+        }
+
+        // Otherwise assume minutes as number/string
+        const mins = parseInt(v, 10);
+        if (Number.isNaN(mins)) return String(v);
+        return String(mins);
+      }
+
+      //////////////////////////////////////////////
+
+      // minutes ONLY (accepts "H:MM" or raw minute strings/numbers)
+      function minutesOnly(v) {
+        if (v === undefined || v === null || v === "") return "";
+        if (typeof v === "string" && v.includes(":")) {
+          const [h, m = "0"] = v.split(":");
+          const mins = (parseInt(h, 10) || 0) * 60 + (parseInt(m, 10) || 0);
+          return String(mins);
+        }
+        const mins = parseInt(v, 10);
+        return Number.isNaN(mins) ? String(v) : String(mins);
+      }
+
+      async function loadDieSets() {
+        const date = document.getElementById("datePicker").value;
+        const shift = document.getElementById("shiftSelect").value;
+        const line = document.getElementById("lineSelect").value;
+        const candidates = [
+          `${date}_${shift}_${line}`,
+          `${date}_${shift}`,
+          `${date}`,
+        ]; // graceful fallbacks
+
+        let data = null,
+          idUsed = null;
+        for (const id of candidates) {
+          try {
+            const snap = await db.collection("dieSets").doc(id).get();
+            if (snap.exists) {
+              data = snap.data();
+              idUsed = id;
+              break;
+            }
+          } catch (err) {
+            console.error("Firestore read error:", err);
+          }
+        }
+
+
+const labels = [];
+        for (let i = 1; i <= 12; i++) {
+          // CORRECTED: Added the actual field name "dieSet${i}" from your input form
+          const potentialFields = [
+            `dieSet${i}`,      // <--- THIS IS THE CORRECT FIELD NAME
+            `dieNumber${i}`,
+            `die${i}`,
+            `partNumber${i}`,
+            `dieset${i}`
+          ];
+          
+          let dieNumber = null;
+
+          // Check all potential fields for a valid die number
+          for (const field of potentialFields) {
+            if (data && data[field]) {
+              dieNumber = data[field];
+              break; // Stop looking once a number is found
+            }
+          }
+
+          // If a die number exists in the fetched data, use it. Otherwise, use the 'Plan XX' fallback.
+          if (dieNumber) {
+            labels.push(String(dieNumber));
+          } else {
+            labels.push(`Pl ${String(i).padStart(2, '0')}`); 
+          }
+        }
+        setDiesetHeaders(labels);
+
+
+
+
+        /////////////////////////////////////////////////////////wiring //////////
+
+        // Ensure the LINE STOP cells exist (in case loadDieSets runs before DOMContentLoaded)
+        if (!document.querySelector('[data-key="die-1p-1"]')) {
+          // build once if needed
+          if (typeof buildLineStopCells === "function") buildLineStopCells();
+        }
+
+        // LINE STOP → DIE MNT — 1P
+        // HTML: [data-key="die-1p-1"] … [data-key="die-1p-12"]
+        // Firestore: minutes in lineStopDie1P1…12, comments in lineStopDieComments1P1…12
+        for (let i = 1; i <= 12; i++) {
+          const cell = document.querySelector(`[data-key="die-1p-${i}"]`);
+          if (!cell) continue;
+
+          const minutes = data
+            ? data[`lineStopDie1P${i}`] ??
+              data[`lineStopDie1p${i}`] ??
+              data[`linestopDie1P${i}`]
+            : null;
+
+          const comment = data
+            ? data[`lineStopDieComments1P${i}`] ??
+              data[`lineStopDieComment1P${i}`] ??
+              data[`lineStopDieComments1p${i}`] ??
+              data[`lineStopDieComment1p${i}`]
+            : null;
+
+          cell.textContent = die1pFormatPair(minutes, comment);
+          cell.title = cell.textContent; // optional hover tooltip
+        }
+
+        // Ensure the target summary cell exists (in case loadDieSets ran very early)
+        if (!document.getElementById("sumTotalHM")) {
+          if (typeof buildSummaryCard === "function") buildSummaryCard();
+        }
+
+        // Ensure the target summary cell exists (in case loadDieSets ran very early)
+        if (!document.getElementById("sumTotalMin")) {
+          if (typeof buildSummaryCard === "function") buildSummaryCard();
+        }
+
+        // DAILY SUMMARY → replace "Total (H:MM)" with "Avg GSPH"
+        // Primary field: data.averageGSPH (with a few safe fallbacks)
+        setSummaryMetric(
+          "sumTotalHM",
+          data,
+          ["averageGSPH", "avgGSPH", "AverageGSPH", "avg_gsph"],
+          "Avg GSPH"
+        );
+
+        // Make sure the new row exists (in case this runs before DOM is ready)
+        ensureTotalRejectionsRow();
+
+        // DAILY SUMMARY → set "Total Rejections" from Firestore
+        setSummaryMetric(
+          "sumTotalRej",
+          data,
+          ["totalRejections", "TotalRejections", "total_rejections"],
+          "Total Rejections"
+        );
+
+        // Ensure the new summary row exists
+        ensureTotalUDRow();
+
+        // DAILY SUMMARY → set "Total U/D" from Firestore (field: totalUD)
+        setSummaryMetric(
+          "sumTotalUD",
+          data,
+          ["totalUD", "TotalUD", "total_u_d", "totalUd"],
+          "Total U/D"
+        );
+
+        // Make sure the row exists in the card
+        ensureAvgUDRow();
+
+        // DAILY SUMMARY → set "Avg U/D" from Firestore (field: avgUD)
+        setSummaryMetric(
+          "sumAvgUD",
+          data,
+          ["avgUD", "AvgUD", "averageUD", "avg_ud"],
+          "Avg U/D"
+        );
+
+        // Ensure the new row exists
+        ensureTotalMCMntRow();
+
+        // DAILY SUMMARY -> set "Plant Maintenance" from Firestore (field: totalOfMCMnt)
+        setSummaryMetric(
+          "sumTotalMCMnt",
+          data,
+          ["totalOfMCMnt"],
+          "PLANT MAINT."
+        );
+
+
+        // Ensure the new row exists
+        ensureTotalDieMntRow();
+
+        // DAILY SUMMARY -> set "Die Maintenance" from Firestore (field: totalOfDieMnt)
+        setSummaryMetric(
+          "sumTotalDieMnt",
+          data,
+          ["totalOfDieMnt"],
+          "DIE MAINT."
+        );
+
+        // Ensure the new row exists
+        ensureTotalQCTimeRow();
+
+        // DAILY SUMMARY -> set "Quality" from Firestore (field: totalOfQCTime)
+        setSummaryMetric("sumTotalQCTime", data, ["totalOfQCTime"], "QUALITY");
+
+        // Ensure the new row exists
+        ensureMaterialTimeTotalRow();
+
+        // DAILY SUMMARY -> set "Supply Chain" from Firestore (field: mttimetotal)
+        setSummaryMetric(
+          "sumMaterialTimeTotal",
+          data,
+          ["mttimetotal"],
+          "SUPPLY CHAIN"
+        );
+
+        // Ensure the new row exists
+
+        ensureTotalBreakdownTimeRow();
+
+        // DAILY SUMMARY -> set "Total Loss Time" from Firestore (field: tbt)
+        setSummaryMetric(
+          "sumTotalBreakdownTime",
+          data,
+          ["tbt"],
+          "TOTAL LOSS TIME"
+        );
+
+        ensureTotalBreakdownTimeRow();
+
+        // DAILY SUMMARY -> set "Total Lose Time" from Firestore (field: tbt)
+        setSummaryMetric("sumOthers", data, ["totalOfOthers", "others5"], "OTHERS");
+
+        // Ensure the new row exists
+        ensurOthersRow();
+
+// set again now that the element exists
+setSummaryMetric("sumOthers", data, ["totalOfOthers", "others5"], "OTHERS");
+
+
+        // DAILY SUMMARY -> set "Present" from Firestore (field: totalpresent)
+        setSummaryMetric("sumPresent", data, ["totalpresent"], "Present");
+
+        // Ensure the new row exists
+        ensureAbsentRow();
+
+        // DAILY SUMMARY -> set "Absent" from Firestore (field: totalabsent)
+        setSummaryMetric("sumAbsent", data, ["totalabsent"], "Absent");
+
+        // Ensure the new row exists
+        ensureAbsenteeismRow();
+
+        // DAILY SUMMARY -> set "Absenteeism" from Firestore (field: totalabs)
+        setSummaryMetric("sumAbsenteeism", data, ["totalabs"], "Absenteeism");
+
+        // Ensure the new row exists
+        ensureOTHoursRow();
+
+        // DAILY SUMMARY -> set "O/T hours" from Firestore (field: totalOT)
+        setSummaryMetric("sumOTHours", data, ["totalOT"], "O/T hours");
+
+        //////////////////////////////////////////////////////////////  wiring   ///////////////////////////////////
+
+        // Ensure DIE/MC cells exist if loadDieSets ran early
+        if (!document.querySelector('[data-key="die-2p-1"]')) {
+          if (typeof buildLineStopCells === "function") buildLineStopCells();
+        }
+
+        // LINE STOP → DIE MNT — 2P
+        // HTML cells: [data-key="die-2p-1"] … [data-key="die-2p-12"]
+        // Firestore:  minutes in lineStopDie2P1…12, comments in lineStopDieComments2P1…12
+        for (let i = 1; i <= 12; i++) {
+          const cell = document.querySelector(`[data-key="die-2p-${i}"]`);
+          if (!cell) continue;
+
+          const minutes = data
+            ? data[`lineStopDie2P${i}`] ??
+              data[`lineStopDie2p${i}`] ??
+              data[`linestopDie2P${i}`]
+            : null;
+
+          const comment = data
+            ? data[`lineStopDieComments2P${i}`] ??
+              data[`lineStopDieComment2P${i}`] ??
+              data[`lineStopDieComments2p${i}`] ??
+              data[`lineStopDieComment2p${i}`]
+            : null;
+
+          cell.textContent = die2pFormatPair(minutes, comment);
+          cell.title = cell.textContent; // optional tooltip for long text
+        }
+
+        // Ensure the summary spot exists (in case loadDieSets ran very early)
+        if (!document.getElementById("sumDiesets")) {
+          if (typeof buildSummaryCard === "function") buildSummaryCard();
+        }
+
+        // DAILY SUMMARY → "Total Strokes" from Firestore
+        // Reads data.totalCumulative (with a couple safe-name fallbacks)
+        setSummaryMetric(
+          "sumDiesets",
+          data,
+          ["totalCumulative", "TotalCumulative", "total_cumulative"],
+          "TOTAL STROKES"
+        );
+
+        // Ensure DIE/MC cells exist if loadDieSets ran early
+        if (!document.querySelector('[data-key="die-3p-1"]')) {
+          if (typeof buildLineStopCells === "function") buildLineStopCells();
+        }
+
+        // LINE STOP → DIE MNT — 3P
+        // HTML cells: [data-key="die-3p-1"] … [data-key="die-3p-12"]
+        // Firestore: minutes in lineStopDie3P1…12, comments in lineStopDieComments3P1…12
+        for (let i = 1; i <= 12; i++) {
+          const cell = document.querySelector(`[data-key="die-3p-${i}"]`);
+          if (!cell) continue;
+
+          const minutes = data
+            ? data[`lineStopDie3P${i}`] ??
+              data[`lineStopDie3p${i}`] ??
+              data[`linestopDie3P${i}`]
+            : null;
+
+          const comment = data
+            ? data[`lineStopDieComments3P${i}`] ??
+              data[`lineStopDieComment3P${i}`] ??
+              data[`lineStopDieComments3p${i}`] ??
+              data[`lineStopDieComment3p${i}`]
+            : null;
+
+          cell.textContent = die3pFormatPair(minutes, comment);
+          cell.title = cell.textContent; // optional tooltip for long text
+        }
+
+
+// QUALITY row
+for (let i = 1; i <= 12; i++) {
+  const cell = document.querySelector(`[data-key="quality${i}"]`);
+  if (!cell) continue;
+
+  // Firestore field is qc1, qc2, ... qc12
+  const qcVal = data ? data[`qc${i}`] ?? "" : "";
+  cell.textContent = qcVal;
+  cell.title = qcVal; // optional tooltip
+}
+
+
+
+
+
+
+
+
+        // Ensure DIE/MC cells exist if loadDieSets ran early
+        if (!document.querySelector('[data-key="die-4p-1"]')) {
+          if (typeof buildLineStopCells === "function") buildLineStopCells();
+        }
+
+        // LINE STOP → DIE MNT — 4P
+        // HTML cells: [data-key="die-4p-1"] … [data-key="die-4p-12"]
+        // Firestore: minutes in lineStopDie4P1…12, comments in lineStopDieComments4P1…12
+        for (let i = 1; i <= 12; i++) {
+          const cell = document.querySelector(`[data-key="die-4p-${i}"]`);
+          if (!cell) continue;
+
+          const minutes = data
+            ? data[`lineStopDie4P${i}`] ??
+              data[`lineStopDie4p${i}`] ??
+              data[`linestopDie4P${i}`]
+            : null;
+
+          const comment = data
+            ? data[`lineStopDieComments4P${i}`] ??
+              data[`lineStopDieComment4P${i}`] ??
+              data[`lineStopDieComments4p${i}`] ??
+              data[`lineStopDieComment4p${i}`]
+            : null;
+
+          cell.textContent = die4pFormatPair(minutes, comment);
+          cell.title = cell.textContent; // optional tooltip for long text
+        }
+
+
+////////////// Combined for QC  //////////////
+
+// QUALITY row - combine qc1..qc12 with qcComments1..qcComments12
+for (let i = 1; i <= 12; i++) {
+  const cell = document.querySelector(`[data-key="quality${i}"]`);
+  if (!cell) continue;
+
+  const val = data ? data[`qc${i}`] ?? "" : "";
+  const comment = data ? data[`qcComments${i}`] ?? "" : "";
+
+  cell.textContent = qcFormatPair(val, comment);
+  cell.title = cell.textContent; // tooltip shows full text on hover
+  cell.classList.add("red-text");
+}
+
+
+/////////////////////////////// Combined for SCM ////////////////
+
+
+// SUPPLY CHAIN row - combine material1..material12 with comments2_1..comments2_12
+for (let i = 1; i <= 12; i++) {
+  const cell = document.querySelector(`[data-key="supply-chain${i}"]`);
+  if (!cell) continue;
+
+  const val = data ? data[`material${i}`] ?? "" : "";
+  const comment = data ? data[`comments2_${i}`] ?? "" : "";
+
+  cell.textContent = supplyChainFormatPair(val, comment);
+  cell.title = cell.textContent; // tooltip for full text
+  cell.classList.add("red-text");
+}
+
+//////////////// helper or combined for others /////
+
+// OTHERS row - combine others1..others12 with othersComments1..othersComments12
+for (let i = 1; i <= 12; i++) {
+  const cell = document.querySelector(`[data-key="others${i}"]`);
+  if (!cell) continue;
+
+  const val = data ? data[`others${i}`] ?? "" : "";
+  const comment = data ? data[`othersComments${i}`] ?? "" : "";
+
+  cell.textContent = othersFormatPair(val, comment);
+  cell.title = cell.textContent; // tooltip for full text
+  cell.classList.add("red-text");
+}
+
+
+
+
+
+        // LINE STOP → M/C MNT — 2P
+        // HTML cells: [data-key="mc-2p-1"] … [data-key="mc-2p-12"]
+        // Firestore:  minutes in lineStop2P1…12, comments in lineStopComments2P1…12
+        for (let i = 1; i <= 12; i++) {
+          const cell = document.querySelector(`[data-key="mc-2p-${i}"]`);
+          if (!cell) continue;
+
+          const minutes = data
+            ? data[`lineStop2P${i}`] ??
+              data[`lineStop2p${i}`] ??
+              data[`linestop2P${i}`]
+            : null;
+
+          const comment = data
+            ? data[`lineStopComments2P${i}`] ??
+              data[`lineStopComment2P${i}`] ??
+              data[`lineStopComments2p${i}`] ??
+              data[`lineStopComment2p${i}`]
+            : null;
+
+          cell.textContent = mc2pFormatPair(minutes, comment);
+          cell.title = cell.textContent; // (optional) show full text on hover
+        }
+
+        // LINE STOP → M/C MNT — 3P
+        // HTML cells: [data-key="mc-3p-1"] … [data-key="mc-3p-12"]
+        // Firestore:  minutes in lineStop3P1…12, comments in lineStopComments3P1…12
+        for (let i = 1; i <= 12; i++) {
+          const cell = document.querySelector(`[data-key="mc-3p-${i}"]`);
+          if (!cell) continue;
+
+          const minutes = data
+            ? data[`lineStop3P${i}`] ??
+              data[`lineStop3p${i}`] ??
+              data[`linestop3P${i}`]
+            : null;
+
+          const comment = data
+            ? data[`lineStopComments3P${i}`] ??
+              data[`lineStopComment3P${i}`] ??
+              data[`lineStopComments3p${i}`] ??
+              data[`lineStopComment3p${i}`]
+            : null;
+
+          cell.textContent = mc3pFormatPair(minutes, comment);
+          cell.title = cell.textContent; // optional tooltip
+        }
+
+        // LINE STOP → M/C MNT — 4P
+        // HTML cells: [data-key="mc-4p-1"] … [data-key="mc-4p-12"]
+        // Firestore:  minutes in lineStop4P1…12, comments in lineStopComments4P1…12
+        for (let i = 1; i <= 12; i++) {
+          const cell = document.querySelector(`[data-key="mc-4p-${i}"]`);
+          if (!cell) continue;
+
+          const minutes = data
+            ? data[`lineStop4P${i}`] ??
+              data[`lineStop4p${i}`] ??
+              data[`linestop4P${i}`]
+            : null;
+
+          const comment = data
+            ? data[`lineStopComments4P${i}`] ??
+              data[`lineStopComment4P${i}`] ??
+              data[`lineStopComments4p${i}`] ??
+              data[`lineStopComment4p${i}`]
+            : null;
+
+          cell.textContent = mc4pFormatPair(minutes, comment);
+          cell.title = cell.textContent; // optional tooltip for long notes
+        }
+
+        // LINE STOP → M/C MNT — 1P
+        // HTML: [data-key="mc-1p-1"] … [data-key="mc-1p-12"]
+        // Firestore: minutes in lineStop1P1…12, comments in lineStopComments1P1…12
+        for (let i = 1; i <= 12; i++) {
+          const cell = document.querySelector(`[data-key="mc-1p-${i}"]`);
+          if (!cell) continue;
+
+          const minutes = data
+            ? data[`lineStop1P${i}`] ?? data[`lineStop1p${i}`]
+            : null;
+
+          // be tolerant of naming (Comments/Comment; P/p):
+          const comment = data
+            ? data[`lineStopComments1P${i}`] ??
+              data[`lineStopComment1P${i}`] ??
+              data[`lineStopComments1p${i}`] ??
+              data[`lineStopComment1p${i}`]
+            : null;
+
+          cell.textContent = mc1pFormatPair(minutes, comment);
+        }
+
+        // REJECTIONS row
+        // HTML cells: data-key="rejections1" ... "rejections12"
+        // Firestore fields: rejections1..rejections12
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(`[data-key="rejections${i}"]`);
+          if (!el) continue;
+          const raw = data
+            ? data[`rejections${i}`] ?? data[`reject${i}`] ?? data[`rej${i}`]
+            : "";
+          el.textContent = rejInt(raw);
+        }
+
+        // GSPH row: HTML has data-key="gsph1" ... "gsph12"
+        // Firestore fields: gsph1..gsph12
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(`[data-key="gsph${i}"]`);
+          if (!el) continue;
+          el.textContent = gsphFormat(data && data[`gsph${i}`], 2); // set decimals=null to keep raw
+        }
+
+        // CUMULATIVE row
+        // HTML cells: data-key="Cummulative-1" ... "Cummulative-12"
+        // Firestore fields: cumulative1..cumulative12
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(`[data-key="Cummulative-${i}"]`);
+          if (!el) continue;
+          const raw = data
+            ? data[`cumulative${i}`] ?? data[`Cummulative${i}`]
+            : "";
+          el.textContent = cumInt(raw);
+        }
+
+        // Fill DANDOORI start times (24h format)
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(`[data-key="dandoori-start-${i}"]`);
+          if (el) el.textContent = (data && data[`start${i}`]);
+        }
+
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(`[data-key="Total Strokes-${i}"]`);
+          if (!el) continue;
+          const raw = data
+            ? data[`strokes${i}`] ?? data[`stroke${i}`] ?? data[`total${i}`]
+            : "";
+          el.textContent = strokeInt(raw);
+        }
+
+        // PRODUCTION End Times (prodEnd1..prodEnd12) in 24h format
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(`[data-key="production-end-${i}"]`);
+          if (el) el.textContent = (data && data[`prodEnd${i}`]);
+        }
+
+        // ACTUAL TIME row -> cells data-key="Actual-1..12"
+        // Firestore fields are totalCombined1..totalCombined12
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(`[data-key="Actual-${i}"]`);
+          const raw = data
+            ? data[`totalCombined${i}`] || data[`actualTime${i}`]
+            : "";
+          if (el) el.textContent = actualMinutes(raw); // or use actualHM(raw) for H:MM display
+        }
+
+        // PRODUCTION Total (prodTotal1..prodTotal12) — render as minutes only
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(
+            `[data-key="production-total-${i}"]`
+          );
+          if (el) el.textContent = minutesOnly(data && data[`prodTotal${i}`]);
+        }
+
+        // Fill DANDOORI end times (24h format)
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(`[data-key="dandoori-end-${i}"]`);
+          if (el) el.textContent = (data && data[`end${i}`]);
+        }
+
+        // Fill PRODUCTION start times from prodStart1..prodStart12 (24h format)
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(
+            `[data-key="production-start-${i}"]`
+          );
+          if (el) el.textContent = (data && data[`prodStart${i}`]);
+        }
+
+        // DANDOORI Total (min → H:MM, minutes-only if < 60)
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(`[data-key="dandoori-total-${i}"]`);
+          if (el) el.textContent = formatDuration(data && data[`total${i}`]);
+        }
+
+        // STANDARD TIMES (Firestore: standardTime1..standardTime12)
+        // Choose display: stdMinutes(...) or stdHM(...)
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(`[data-key="standard-${i}"]`);
+          if (el) el.textContent = stdMinutes(data && data[`standardTime${i}`]); // or stdHM(...)
+        }
+
+        // DANDOORI Total (render as minutes only)
+        for (let i = 1; i <= 12; i++) {
+          const el = document.querySelector(`[data-key="dandoori-total-${i}"]`);
+          if (el) el.textContent = formatDuration(data && data[`total${i}`]);
+        }
+
+        console.log("Die set headers updated from", idUsed || "defaults");
+      }
+
+      // ----------------------------------------------------------------
+      // UPDATED CODE BLOCK: Combines Persistence, Manual Listeners, and Auto-Refresh
+      // ----------------------------------------------------------------
+
+
+
+window.addEventListener("DOMContentLoaded", () => {
+  const dateEl = document.getElementById("datePicker");
+  const shiftEl = document.getElementById("shiftSelect");
+  const lineEl = document.getElementById("lineSelect");
+
+  // --- Load Saved Values ---
+  const savedDate = localStorage.getItem('pmsDate');
+  const savedShift = localStorage.getItem('pmsShift');
+  const savedLine = localStorage.getItem('pmsLine');
+
+  if (savedDate) dateEl.value = savedDate;
+  else if (!dateEl.value) dateEl.value = todayISO();
+  if (savedShift) shiftEl.value = savedShift;
+  if (savedLine) lineEl.value = savedLine;
+
+  // --- Helper to Save ---
+  const saveValues = () => {
+      localStorage.setItem('pmsDate', dateEl.value);
+      localStorage.setItem('pmsShift', shiftEl.value);
+      localStorage.setItem('pmsLine', lineEl.value);
+  };
+
+  // 🟢 THE FIX (Recursive Loop):
+  const runLoop = async () => {
+      saveValues(); 
+      try {
+          // 1. Wait until loading is COMPLETELY finished
+          await loadDieSets(); 
+      } catch (error) {
+          console.error("Refresh error:", error);
+      } finally {
+          // 2. ONLY THEN wait 3 seconds and run again
+          setTimeout(runLoop, 3000); 
+      }
+  };
+
+  // Manual listeners
+  const handleManualChange = () => {
+      saveValues();
+      loadDieSets();
+  };
+
+  dateEl.addEventListener("change", handleManualChange);
+  shiftEl.addEventListener("change", handleManualChange);
+  lineEl.addEventListener("change", handleManualChange);
+
+  // Start the loop
+  console.log("Starting safe auto-refresh loop...");
+  runLoop();
+});
+
+
+    </script>
+  </body>
+</html>
