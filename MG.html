@@ -136,7 +136,6 @@
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 30px;
             margin-top: 30px;
-            /* Added to center 2 cards if the screen is wide enough */
             justify-content: center; 
         }
         
@@ -150,7 +149,7 @@
             height: 380px;
             display: flex;
             flex-direction: column;
-            max-width: 450px; /* Limits size when only 2 cards exist */
+            max-width: 450px; 
             margin: 0 auto;
             width: 100%;
         }
@@ -185,7 +184,6 @@
             z-index: 1;
         }
         
-        /* Card Colors */
         .card-jier .card-header { background: linear-gradient(135deg, #00BCD4 0%, #00838F 100%); }
         .card-komatsu .card-header { background: linear-gradient(135deg, #673AB7 0%, #311B92 100%); }
         
@@ -315,7 +313,7 @@
                     </div>
                 </div>
 
-                <div class="card card-komatsu" onclick="openModule('Komatsu_Board.html')">
+                <div class="card card-komatsu" onclick="openModule('KOT.html')">
                     <div class="card-header">
                         <i class="fas fa-comments"></i>
                     </div>
